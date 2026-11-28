@@ -5,7 +5,7 @@ Last full remote evidence: 2026-07-26
 Latest connection probe: 2026-07-31
 Latest connection and code copy: 2026-11-28 (six files; see job 4609)
 
-Latest job check: 2026-11-28
+Latest job check: 2026-11-29
 
 ## 2026-11-22 Connection And Code Copy
 
@@ -58,6 +58,10 @@ Latest job check: 2026-11-28
     - The arms: all five sources (technical indicators, SET50 ETF, BOT policy rate, macro proxies, dated sector), and all but the ETF, the policy rate, the macro proxies or the technical indicators (the daily return stays). All but the sector is job 4528's `pit_cashcap_src_all`.
     - Checked on the Mac first: each arm's tradable set and dates matched the locked design's on all 14 training and validation windows, and a 512-step smoke of all five arms trained and evaluated.
   - **Estimate:** about 3–3.5 hours a task with 32 at once (job 4528: 3.0 hours, observations up to 45,051 values; here up to 51,051). So about 17–19 hours, ending around 03:00–05:00 on 2026-11-29. At 40 SHr an hour that is about 700–760 SHr.
+  - **Finished** at 03:43 on 2026-11-29 (`COMPLETED`, exit 0, 18 h 29 min from 09:14:26; peak memory about 41.9 GiB of the 80 GB requested; 563.0 CPU-hours used of 591.3 allocated). The smoke stage (5 tasks at 3,000 steps) passed in two minutes; then all 175 tasks finished, none `FAILED`, and `pool_4609.err` is empty. The control-master session stayed open throughout, and a check every 10 minutes from the Mac followed the job.
+  - **Task times:** with 32 tasks at once a task took 3.1–3.6 hours (median 3.5). The last 15 tasks ran with no others for most of their time and took 1.1–1.5 hours, against 3.1 hours for the same arm with 32 at once. So the node finished about as many tasks an hour with 15 running as with 32: the 32 CPUs are 16 cores, and the second hyperthread of each added little. For later pools, 16 workers on 32 CPUs would likely finish at the same rate with about half the memory.
+  - **Cost:** 739 SHr (18.48 h at 40 SHr an hour). `scontrol show assoc_mgr flags=qos qos=25sfcs03` shows 254,166 of 600,000 billing minutes used, so about 5,764 SHr are left.
+  - **Copied to the Mac** with `rsync`, model files included (1,750 files: 175 curves with their `ppo_model.zip`, and the task logs; 12 seconds), into `~/drl_runs/pit_source_loo_cashcap_bistka_20261128/`, with `logs/pool_4609.out` and `pool_4609.err` in `~/drl_runs/logs_loo_20261129/`. The SHA-256 of every file matched BistKA's (manifest `logs_loo_20261129/bistka_4609_results.sha256`). Every model replayed its curve on the Mac to within 2.5 × 10⁻⁸. Analysis: [report](../docs/source_loo_20261129.md).
 
 ## 2026-07-31 Connection And Sync Boundary
 
