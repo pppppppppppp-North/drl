@@ -3,9 +3,9 @@
 Last full remote evidence: 2026-07-26
 
 Latest connection probe: 2026-07-31
-Latest connection and code copy: 2026-11-28 (six files; see job 4609)
+Latest connection and code copy: 2026-12-02 (three files; see job 4732)
 
-Latest job check: 2026-11-29
+Latest job check: 2026-12-02
 
 ## 2026-11-22 Connection And Code Copy
 
@@ -62,6 +62,13 @@ Latest job check: 2026-11-29
   - **Task times:** with 32 tasks at once a task took 3.1–3.6 hours (median 3.5). The last 15 tasks ran with no others for most of their time and took 1.1–1.5 hours, against 3.1 hours for the same arm with 32 at once. So the node finished about as many tasks an hour with 15 running as with 32: the 32 CPUs are 16 cores, and the second hyperthread of each added little. For later pools, 16 workers on 32 CPUs would likely finish at the same rate with about half the memory.
   - **Cost:** 739 SHr (18.48 h at 40 SHr an hour). `scontrol show assoc_mgr flags=qos qos=25sfcs03` shows 254,166 of 600,000 billing minutes used, so about 5,764 SHr are left.
   - **Copied to the Mac** with `rsync`, model files included (1,750 files: 175 curves with their `ppo_model.zip`, and the task logs; 12 seconds), into `~/drl_runs/pit_source_loo_cashcap_bistka_20261128/`, with `logs/pool_4609.out` and `pool_4609.err` in `~/drl_runs/logs_loo_20261129/`. The SHA-256 of every file matched BistKA's (manifest `logs_loo_20261129/bistka_4609_results.sha256`). Every model replayed its curve on the Mac to within 2.5 × 10⁻⁸. Analysis: [report](../docs/source_loo_20261129.md).
+
+- **Job `4732`, hyperparameter sensitivity of the locked point-in-time design (operator-requested, submitted 18:11 on 2026-12-02; "submit one large job now"):** `sbatch --mem=80G --time=2-00:00:00 --job-name=drl_pool_hp --export=ALL,PROJECT_DIR=$PWD,POOL=slurm/pools/bistka_20261202.tasks slurm/walk_forward_pool.sbatch` in `/lustrefs/project/25sfcs03/drl_thai_stock_20261122`, running on `bistka-compute-01` with 32 CPUs. The user signed in again in the Terminal panel (the control-master session of 2026-11-28 had ended). Cluster before submission: no project jobs, 112 of 128 `compute-long` CPUs idle; 254,166 of 600,000 billing minutes used (about 5,764 SHr left).
+  - **Files copied first** with `rsync` over the control-master session: new `config/pit_hyperparameter_cashcap.yaml` and `slurm/pools/bistka_20261202.tasks`, and `config/pit_walk_forward_experiment.yaml`, which the job does not read and which was already identical (unchanged since the copy checked for job 4518 at `b6cfd81`). No code changed since job 4609.
+  - **Checked:** afterwards the SHA-256 of 44 files matched the clone at `9c139c5`: job 4609's 32 Python modules, pool scripts and seven input files, the base config, the new config and the pool file. BistKA runs stable-baselines3 2.8.0 (the Mac 2.9.2), as for jobs 4528 and 4609; the PPO and A2C defaults the arms state are the same in both.
+  - **Tasks:** 280 at 100k timesteps, folds 2016–2022, seeds 42–46: eight arms of `config/pit_hyperparameter_cashcap.yaml` (`tests/test_pit_hyperparameter_config.py`). The locked design itself, retrained here so that every comparison is on one platform, and seven arms that each change one of its training settings: A2C instead of PPO, learning rate 1e-4 or 1e-3 (default 3e-4), entropy coefficient 0.01 (default 0), discount 0.999 (0.99), GAE lambda 0.99 (0.95), and 512 steps per rollout (128). Seeds 42–44 of every arm come first.
+    - Checked on the Mac first: a 1,024-step smoke of all eight arms on the 2016 fold trained and evaluated, and each saved model holds its arm's setting and the locked values for the rest.
+  - **Estimate:** about 3 hours a task with 32 at once (job 4528's locked-sized arms took 3.0 hours; job 4609's 3.1–3.6 hours at up to 51,051 values, here 25,551). 280 tasks are about nine rounds, so about 24–27 hours, ending around 18:00–21:00 on 2026-12-03. At 40 SHr an hour that is about 950–1,100 SHr.
 
 ## 2026-07-31 Connection And Sync Boundary
 

@@ -54,7 +54,7 @@ Status: **draft** for the M8 item "answer each research question explicitly, inc
 - **Encoder (checked after the holdout, 2026-11-27):** replacing the locked design's LSTMs with an MLP over the same 30-session window made no measurable difference (single models 4.4% against 4.6% a year, Sharpe difference −0.006, −0.040 to +0.022; ensembles 5.1% against 5.0%) ([report](architecture_ablation_20261127.md)).
 - **Other benchmarks on the same universe:** none is significantly better or worse than the agent.
   - **Heuristics:** momentum 5.3%, inverse volatility 5.0% and minimum variance 4.0%.
-  - **Forecasters:** ridge 5.7%; LSTM 8.1%, through one rally in late 2020.
+  - **Forecasters:** ridge 5.7%; LSTM 8.1% with three seeds and 7.9% with five (2026-12-02, [report](pit_lstm_forecast_5seeds_20261202.md)), through one rally in late 2020 on which its seeds split (+31% to −15%). Its Sharpe ratio is +0.08 above equal weight's (−0.21 to +0.35) and +0.10 above the locked ensemble's, neither significant; outside 2020 it made 8.0% a year, as equal weight did.
 
 ## RQ2. Does adding multi-source data improve out-of-sample performance compared with price-only and technical-indicator-only agents?
 
