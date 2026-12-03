@@ -1,0 +1,46 @@
+# Hyperparameter sensitivity of the locked point-in-time design (BistKA job 4732): the locked shared-weight LSTM with
+# the 20% cash cap (technical + SET50 ETF market inputs), trained with its locked settings or with one training setting
+# changed (config/pit_hyperparameter_cashcap.yaml), beside the locked design's own Mac run. 100k timesteps, five seeds,
+# scored by the decision-7 rule on the validation years only (scripts/rank_final_candidates.py;
+# docs/hyperparameter_sensitivity_20261203.md). A check made after the test and holdout stages, not a new selection:
+# the locked design and its results stay as recorded. Run folders are relative to --base.
+universes:
+  point_in_time: {reference: pit_equal_weight_monthly, benchmark: set50_etf_buy_hold}
+
+candidates:
+  - {id: pit_cash_cap_100k_5seeds, universe: point_in_time, label: "Locked design (Mac run), 100k (5 seeds)", timesteps: 100000,
+     policy: pit_plan_weekly_lstm_shared_cashcap, seeds: [42, 43, 44, 45, 46], runs: [pit_walk_forward_cash_cap_100k_5seeds_20261125]}
+  - {id: pit_cash_cap_100k_ensemble_band_5seeds, universe: point_in_time, label: "Locked design (Mac run), ensemble + band", timesteps: 100000,
+     policy: pit_plan_weekly_lstm_shared_cashcap_ensemble_band, runs: [pit_cash_cap_ensemble_100k_5seeds_20261125]}
+  - {id: pit_hp_locked_100k_5seeds, universe: point_in_time, label: "Locked settings (BistKA replicate), 100k (5 seeds)", timesteps: 100000,
+     policy: pit_cashcap_hp_locked, seeds: [42, 43, 44, 45, 46], runs: [pit_hyperparameter_cashcap_bistka_20261202]}
+  - {id: pit_hp_locked_100k_ensemble_band_5seeds, universe: point_in_time, label: "Locked settings (BistKA replicate), ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_hp_locked_ensemble_band, runs: [pit_hp_locked_ensemble_20261203]}
+  - {id: pit_hp_a2c_100k_5seeds, universe: point_in_time, label: "A2C instead of PPO, 100k (5 seeds)", timesteps: 100000,
+     policy: pit_cashcap_hp_a2c, seeds: [42, 43, 44, 45, 46], runs: [pit_hyperparameter_cashcap_bistka_20261202]}
+  - {id: pit_hp_a2c_100k_ensemble_band_5seeds, universe: point_in_time, label: "A2C instead of PPO, ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_hp_a2c_ensemble_band, runs: [pit_hp_a2c_ensemble_20261203]}
+  - {id: pit_hp_lr1e4_100k_5seeds, universe: point_in_time, label: "Learning rate 0.0001, 100k (5 seeds)", timesteps: 100000,
+     policy: pit_cashcap_hp_lr1e4, seeds: [42, 43, 44, 45, 46], runs: [pit_hyperparameter_cashcap_bistka_20261202]}
+  - {id: pit_hp_lr1e4_100k_ensemble_band_5seeds, universe: point_in_time, label: "Learning rate 0.0001, ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_hp_lr1e4_ensemble_band, runs: [pit_hp_lr1e4_ensemble_20261203]}
+  - {id: pit_hp_lr1e3_100k_5seeds, universe: point_in_time, label: "Learning rate 0.001, 100k (5 seeds)", timesteps: 100000,
+     policy: pit_cashcap_hp_lr1e3, seeds: [42, 43, 44, 45, 46], runs: [pit_hyperparameter_cashcap_bistka_20261202]}
+  - {id: pit_hp_lr1e3_100k_ensemble_band_5seeds, universe: point_in_time, label: "Learning rate 0.001, ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_hp_lr1e3_ensemble_band, runs: [pit_hp_lr1e3_ensemble_20261203]}
+  - {id: pit_hp_ent001_100k_5seeds, universe: point_in_time, label: "Entropy coefficient 0.01, 100k (5 seeds)", timesteps: 100000,
+     policy: pit_cashcap_hp_ent001, seeds: [42, 43, 44, 45, 46], runs: [pit_hyperparameter_cashcap_bistka_20261202]}
+  - {id: pit_hp_ent001_100k_ensemble_band_5seeds, universe: point_in_time, label: "Entropy coefficient 0.01, ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_hp_ent001_ensemble_band, runs: [pit_hp_ent001_ensemble_20261203]}
+  - {id: pit_hp_gamma0999_100k_5seeds, universe: point_in_time, label: "Gamma 0.999, 100k (5 seeds)", timesteps: 100000,
+     policy: pit_cashcap_hp_gamma0999, seeds: [42, 43, 44, 45, 46], runs: [pit_hyperparameter_cashcap_bistka_20261202]}
+  - {id: pit_hp_gamma0999_100k_ensemble_band_5seeds, universe: point_in_time, label: "Gamma 0.999, ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_hp_gamma0999_ensemble_band, runs: [pit_hp_gamma0999_ensemble_20261203]}
+  - {id: pit_hp_gae099_100k_5seeds, universe: point_in_time, label: "GAE lambda 0.99, 100k (5 seeds)", timesteps: 100000,
+     policy: pit_cashcap_hp_gae099, seeds: [42, 43, 44, 45, 46], runs: [pit_hyperparameter_cashcap_bistka_20261202]}
+  - {id: pit_hp_gae099_100k_ensemble_band_5seeds, universe: point_in_time, label: "GAE lambda 0.99, ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_hp_gae099_ensemble_band, runs: [pit_hp_gae099_ensemble_20261203]}
+  - {id: pit_hp_nsteps512_100k_5seeds, universe: point_in_time, label: "Rollout length 512, 100k (5 seeds)", timesteps: 100000,
+     policy: pit_cashcap_hp_nsteps512, seeds: [42, 43, 44, 45, 46], runs: [pit_hyperparameter_cashcap_bistka_20261202]}
+  - {id: pit_hp_nsteps512_100k_ensemble_band_5seeds, universe: point_in_time, label: "Rollout length 512, ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_hp_nsteps512_ensemble_band, runs: [pit_hp_nsteps512_ensemble_20261203]}

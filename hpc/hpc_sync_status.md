@@ -3,9 +3,9 @@
 Last full remote evidence: 2026-07-26
 
 Latest connection probe: 2026-07-31
-Latest connection and code copy: 2026-12-02 (three files; see job 4732)
+Latest connection and code copy: 2026-12-02 (three files; see job 4732); results copied back 2026-12-03
 
-Latest job check: 2026-12-02
+Latest job check: 2026-12-03 (job 4732 completed)
 
 ## 2026-11-22 Connection And Code Copy
 
@@ -69,6 +69,10 @@ Latest job check: 2026-12-02
   - **Tasks:** 280 at 100k timesteps, folds 2016–2022, seeds 42–46: eight arms of `config/pit_hyperparameter_cashcap.yaml` (`tests/test_pit_hyperparameter_config.py`). The locked design itself, retrained here so that every comparison is on one platform, and seven arms that each change one of its training settings: A2C instead of PPO, learning rate 1e-4 or 1e-3 (default 3e-4), entropy coefficient 0.01 (default 0), discount 0.999 (0.99), GAE lambda 0.99 (0.95), and 512 steps per rollout (128). Seeds 42–44 of every arm come first.
     - Checked on the Mac first: a 1,024-step smoke of all eight arms on the 2016 fold trained and evaluated, and each saved model holds its arm's setting and the locked values for the rest.
   - **Estimate:** about 3 hours a task with 32 at once (job 4528's locked-sized arms took 3.0 hours; job 4609's 3.1–3.6 hours at up to 51,051 values, here 25,551). 280 tasks are about nine rounds, so about 24–27 hours, ending around 18:00–21:00 on 2026-12-03. At 40 SHr an hour that is about 950–1,100 SHr.
+  - **Finished** at 17:53 on 2026-12-03 (`COMPLETED`, exit 0, 23 h 42 min from 18:11:42; peak memory 32.1 GiB of the 80 GB requested; 729 CPU-hours used of 758 allocated). The smoke stage (8 tasks at 3,000 steps) passed in two minutes; then all 280 tasks finished, none `FAILED`, and `pool_4732.err` is empty. Cost 948 SHr (56,870 billing minutes); 311,036 of 600,000 used, about 4,816 SHr left.
+  - **Task times** with 32 at once: 2.8–3.0 hours on average for the PPO arms (longest 3.06 hours) and 0.54 hours for A2C (longest 0.58).
+  - **Connection:** the control-master session dropped twice while the job ran (about 12:09 and 15:39 on 2026-12-03, probably when the Mac slept); the user signed in again each time. The job was not affected.
+  - **Copied to the Mac** with `rsync`, model files included (2,800 files, 238 MB: 280 curves with their `ppo_model.zip` or `a2c_model.zip`, and the task logs; 13 seconds), into `~/drl_runs/pit_hyperparameter_cashcap_bistka_20261202/`, with `logs/pool_4732.out` and `pool_4732.err` in `~/drl_runs/logs_hp_20261203/`. The SHA-256 of every file matched BistKA's (manifest `logs_hp_20261203/bistka_4732_results.sha256`). Every model replayed its curve on the Mac to within 2.1 × 10⁻⁷. Analysis: [report](../docs/hyperparameter_sensitivity_20261203.md).
 
 ## 2026-07-31 Connection And Sync Boundary
 
