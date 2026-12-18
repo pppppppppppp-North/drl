@@ -1,0 +1,28 @@
+# The LSTM forecast benchmark on the point-in-time SET50 with five seeds (2026-12-02; seeds 45-46 added to the
+# three of 2026-11-11, as for every DRL design), beside the locked design, the best leave-one-out design and the
+# heuristic and ridge baselines. Scored by the decision-7 rule on the validation years only
+# (scripts/rank_final_candidates.py; docs/pit_lstm_forecast_5seeds_20261202.md). A check made after the test and
+# holdout stages, not a new selection: the locked design and its results stay as recorded. Run folders are relative
+# to --base.
+universes:
+  point_in_time: {reference: pit_equal_weight_monthly, benchmark: set50_etf_buy_hold}
+
+candidates:
+  - {id: pit_lstm_forecast_5seeds, universe: point_in_time, kind: baseline, label: "LSTM forecast, top ten monthly (5 seeds)", timesteps: 0,
+     policy: pit_lstm_forecast_top10_monthly, seeds: [42, 43, 44, 45, 46], runs: [pit_lstm_forecast_5seeds_20261202]}
+  - {id: pit_lstm_forecast_3seeds, universe: point_in_time, kind: baseline, label: "LSTM forecast, top ten monthly (seeds 42-44)", timesteps: 0,
+     policy: pit_lstm_forecast_top10_monthly, seeds: [42, 43, 44], runs: [pit_lstm_forecast_5seeds_20261202]}
+  - {id: pit_ridge_forecast, universe: point_in_time, kind: baseline, label: "Ridge forecast, top ten monthly", timesteps: 0,
+     policy: pit_ridge_forecast_top10_monthly, runs: [pit_walk_forward_20261107]}
+  - {id: pit_momentum, universe: point_in_time, kind: baseline, label: "Momentum, top ten monthly", timesteps: 0,
+     policy: pit_momentum_top10_monthly, runs: [pit_heuristic_baselines_20261110]}
+  - {id: pit_inverse_volatility, universe: point_in_time, kind: baseline, label: "Inverse volatility, monthly", timesteps: 0,
+     policy: pit_inverse_volatility_monthly, runs: [pit_heuristic_baselines_20261110]}
+  - {id: pit_min_variance, universe: point_in_time, kind: baseline, label: "Minimum variance, monthly", timesteps: 0,
+     policy: pit_min_variance_monthly, runs: [pit_heuristic_baselines_20261110]}
+  - {id: pit_cash_cap_100k_5seeds, universe: point_in_time, label: "Technical + ETF market (locked), 100k (5 seeds)", timesteps: 100000,
+     policy: pit_plan_weekly_lstm_shared_cashcap, seeds: [42, 43, 44, 45, 46], runs: [pit_walk_forward_cash_cap_100k_5seeds_20261125]}
+  - {id: pit_cash_cap_100k_ensemble_band_5seeds, universe: point_in_time, label: "Technical + ETF market (locked), ensemble + band", timesteps: 100000,
+     policy: pit_plan_weekly_lstm_shared_cashcap_ensemble_band, runs: [pit_cash_cap_ensemble_100k_5seeds_20261125]}
+  - {id: pit_src_all_sector_100k_ensemble_band_5seeds, universe: point_in_time, label: "All five sources, ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_src_all_sector_ensemble_band, runs: [pit_src_all_sector_ensemble_20261129]}

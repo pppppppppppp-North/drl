@@ -1,0 +1,179 @@
+# Hyperparameter sensitivity of the locked point-in-time design (milestones M6 and M7; RQ1, RQ4 and RQ6),
+# 2026-12-02. The locked design is pit_plan_weekly_lstm_shared_cashcap of config/pit_walk_forward_experiment.yaml:
+# the shared-weight actor, sticky slots, the 20% cash cap, the plan reward, weekly decisions, the eleven stock
+# technical inputs plus five SET50 ETF market inputs, PPO at 100k timesteps with the SB3 defaults except
+# n_steps 128 and batch 64 (src/train.py). Its training settings were never tuned. Each arm below changes one of
+# them, and the first arm is the locked design itself, retrained on BistKA so that every comparison is made on one
+# platform. The A2C arm answers RQ4 on the point-in-time universe (A2C is the other on-policy algorithm the
+# runner supports). Data, splits, base settings and the rest of each variant are generated from
+# pit_walk_forward_experiment.yaml and must stay identical to it (tests/test_pit_hyperparameter_config.py).
+# Validation years 2016-2022 only: the test years and the sealed holdout are never read. Every test and holdout
+# result was already used once, so this is a sensitivity check of the negative result, not a new selection; the
+# locked design and its results stay as recorded. The seven changed arms are designs 42-48 in the deflated Sharpe
+# ratio.
+project:
+  name: pit_hyperparameter_cashcap
+  seed: 42
+data:
+  membership: data/reference/set50_set100_membership_2012_2024.csv
+  price_map: data/raw/extended/set100_2012_2024_additions/member_price_map_2012_2024.csv
+  prices:
+  - data/raw/extended/prices_set100_union_2012_2024.csv.gz
+  - data/raw/extended/set100_2012_2024_additions/prices_set100_2012_2024_additions.csv.gz
+  index: data/raw/extended/index_set50_etf_2012_2024.csv
+  index_name: set50_etf
+  universe: set50
+splits:
+  validation_end: '2022-12-30'
+universe:
+  num_slots: 50
+  min_history_sessions: 60
+features:
+  lookback: 30
+  stock_columns:
+  - return_1d
+  - return_5d
+  - return_20d
+  - volatility_20d
+  - ma_ratio_10
+  - ma_ratio_30
+  - rsi_14
+  - macd
+  - bollinger_z
+  - atr_14
+  - volume_ratio_20
+  market_columns:
+  - set50_etf_return_1d
+  - set50_etf_return_5d
+  - set50_etf_return_20d
+  - set50_etf_volatility_20d
+  - set50_etf_ma_ratio_20
+base:
+  environment:
+    initial_cash: 1000000.0
+    transaction_cost: 0.0015
+    slippage: 0.0005
+    rebalance_every: 5
+    train_random_start: true
+    train_episode_length: 504
+    reward:
+      type: plan_main
+      sharpe_weight: 0.1
+      sharpe_eta: 0.01
+      drawdown_penalty: 0.5
+      drawdown_mode: increment
+      turnover_penalty: 0.0
+      scale: 100.0
+  training:
+    algo: ppo
+    total_timesteps: 100000
+    gamma: 0.99
+    normalize_observations: true
+    verbose: 0
+    policy:
+      features_extractor: asset_lstm
+      market_feature_columns:
+      - set50_etf_return_1d
+      - set50_etf_return_5d
+      - set50_etf_return_20d
+      - set50_etf_volatility_20d
+      - set50_etf_ma_ratio_20
+      hidden_size: 32
+      fusion_size: 16
+      net_arch:
+      - 64
+      - 64
+seeds:
+- 42
+- 43
+- 44
+- 45
+- 46
+variants:
+- name: pit_cashcap_hp_locked
+  description: The locked design unchanged, retrained on BistKA (the reference arm of this job)
+  environment:
+    max_cash_weight: 0.2
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+- name: pit_cashcap_hp_a2c
+  description: As the locked design, trained with A2C instead of PPO (SB3 defaults, n_steps 64)
+  environment:
+    max_cash_weight: 0.2
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+    algo: a2c
+- name: pit_cashcap_hp_lr1e4
+  description: As the locked design, with learning rate 1e-4 (PPO default 3e-4)
+  environment:
+    max_cash_weight: 0.2
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+    learning_rate: 0.0001
+- name: pit_cashcap_hp_lr1e3
+  description: As the locked design, with learning rate 1e-3 (PPO default 3e-4)
+  environment:
+    max_cash_weight: 0.2
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+    learning_rate: 0.001
+- name: pit_cashcap_hp_ent001
+  description: As the locked design, with entropy coefficient 0.01 (PPO default 0)
+  environment:
+    max_cash_weight: 0.2
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+    ent_coef: 0.01
+- name: pit_cashcap_hp_gamma0999
+  description: As the locked design, with discount factor 0.999 (locked 0.99)
+  environment:
+    max_cash_weight: 0.2
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+    gamma: 0.999
+- name: pit_cashcap_hp_gae099
+  description: As the locked design, with GAE lambda 0.99 (PPO default 0.95)
+  environment:
+    max_cash_weight: 0.2
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+    gae_lambda: 0.99
+- name: pit_cashcap_hp_nsteps512
+  description: As the locked design, with 512 steps per rollout (locked 128; batch 64 unchanged)
+  environment:
+    max_cash_weight: 0.2
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+    n_steps: 512
