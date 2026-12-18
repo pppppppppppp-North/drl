@@ -13,7 +13,7 @@
   \item \textbf{Accounting:} self-financing, 0.20\% cost per side, costs charged once.
   \item \textbf{Data:} 2012--2024 history; the official point-in-time SET50 membership (34 lists, 227 tickers).
   \item \textbf{Evaluation:} seven one-year walk-forward folds (2016--2022), each trained only on earlier years; then the 2023--2024 test years and a sealed holdout (2025 to 4 November 2026), each read once.
-  \item \textbf{Compute:} the large runs on BistKA (210, 35 and 147 models in three jobs).
+  \item \textbf{Compute:} the large runs on BistKA (210, 35, 147, 175 and 280 models in five jobs).
 \end{itemize}
 \end{frame}
 
@@ -215,20 +215,49 @@ Locked design with one change (5 seeds) & Single & Ensemble & Sharpe diff. (sing
 \midrule
 Locked: LSTM, technical + ETF inputs & 4.6\% & 5.0\% & -- \\
 MLP encoder instead of LSTM & 4.4\% & 5.1\% & $-0.006$ \\
+Daily return only, no ETF inputs & 4.8\% & 5.4\% & $+0.006$ \\
 Technical inputs only & 4.5\% & 5.2\% & $-0.001$ \\
 + BOT policy rate & 4.6\% & 5.2\% & $+0.007$ \\
 + daily macro proxies & 4.4\% & 5.0\% & $-0.012$ \\
 + policy rate + macro proxies & 4.6\% & 5.5\% & $+0.018$ \\
 + sector inputs (dated SET sectors) & 4.5\% & 5.1\% & $-0.005$ \\
+All five sources (+ policy rate, macro, sector) & 4.6\% & 5.1\% & $+0.015$ \\
 \midrule
 Equal weight, monthly & \multicolumn{2}{r}{5.6\%} & \\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{itemize}
-  \item No change is significant. Within the BistKA run, no data source helped over technical inputs alone.
-  \item The all-sources ensemble's lead (Sharpe 0.41 against 0.38 for equal weight) came from cash; not significant against the technical-only ensemble.
-  \item The models read the sector inputs (shuffling them moved the portfolio by 2.4\%) but gained nothing from them.
+  \item No change is significant. The daily return alone does as well as the richer inputs.
+  \item Leaving any one source out of all five changes the Sharpe ratio by $-0.031$ to $+0.026$; none significant.
+  \item The models read their stock inputs (shuffling moves the portfolio 1.4--3.0\%) more than the market inputs (0.7--0.9\%).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Training Settings (BistKA Job 4732, Validation Years Only)}
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrr}
+\toprule
+Locked design with one training change (5 seeds) & Single & Ensemble & Ens.\ $-$ locked \\
+\midrule
+Locked settings, retrained on BistKA & 4.3\% & 4.9\% & -- \\
+A2C instead of PPO & 5.1\% & 5.8\% & $+0.061$ \\
+Learning rate 0.0001 & 4.7\% & 5.3\% & $+0.022$ \\
+Learning rate 0.001 & 4.7\% & 5.1\% & $+0.016$ \\
+Entropy coefficient 0.01 & 4.4\% & 4.8\% & $-0.006$ \\
+Discount 0.999 & 4.4\% & 4.8\% & $-0.003$ \\
+GAE $\lambda$ 0.99 & 4.7\% & 5.0\% & $+0.014$ \\
+512 steps per rollout & 5.0\% & 5.3\% & $+0.025$ \\
+\midrule
+Equal weight, monthly & \multicolumn{2}{r}{5.6\%} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item No setting beats equal weight. After a Holm correction only 512-step rollouts help (single models $+0.039$).
+  \item A2C's ensemble is level with equal weight ($+0.030$, $-0.028$ to $+0.092$) and the first DRL design above zero under the selection rule ($+0.41$).
+  \item But that rests on one model's 2021 ($-0.73$ without it). Not a new selection: no unseen years are left to test it.
 \end{itemize}
 \end{frame}
 
@@ -237,7 +266,8 @@ Equal weight, monthly & \multicolumn{2}{r}{5.6\%} & \\
   \item \textbf{Job 4409:} 210 models, 1{,}776 task-hours in 56 hours on 32 CPUs, about 2{,}465 service hours.
   \item \textbf{Job 4518:} 35 cash-capped models at 300k, 11.2 hours, 450 service hours.
   \item \textbf{Job 4528:} 147 models (source ablation and a retrain), 14.0 hours, 561 service hours.
-  \item \textbf{Across machines:} BistKA's models replay on the Mac to within $10^{-8}$. Retraining the locked design there gave 4.8\% a year against 5.0\% on the Mac: the same result, not the same files.
+  \item \textbf{Jobs 4609 and 4732:} 175 models leaving one source out (18.5 hours, 739 service hours) and 280 models of eight training settings (23.7 hours, 948 service hours).
+  \item \textbf{Across machines:} BistKA's models replay on the Mac to within $2\times10^{-7}$. Retraining the locked design there gave 4.8\% a year against 5.0\% on the Mac: the same result, not the same files.
   \item \textbf{Same machine:} a retrained model was byte-identical.
 \end{itemize}
 \end{frame}
@@ -250,11 +280,11 @@ Equal weight, monthly & \multicolumn{2}{r}{5.6\%} & \\
 RQ & Short answer \\
 \midrule
 1 & Profitable in absolute terms, but no better than equal weight or the SET50 ETF on unseen years. \\
-2 & No measurable gain from extra sources; market context helped only on five stocks, borderline. \\
-3 & Technical inputs carry the agent; no tested source added value on the point-in-time index. \\
-4 & On-policy (A2C, PPO) over off-policy (SAC, TD3, DDPG), which overtrade. \\
+2 & No measurable gain from extra sources; a price-only agent does as well. Market context helped only on five stocks, borderline. \\
+3 & No source is needed on the point-in-time index: the daily returns alone do as well, and leaving any one out changes nothing. \\
+4 & On-policy (A2C, PPO) over off-policy (SAC, TD3, DDPG), which overtrade. On the index A2C is a little ahead of PPO, not significantly. \\
 5 & Behaviour stable across regimes, but no regime skill; crash-year gains came from seed-dependent cash. \\
-6 & Yes for training: three BistKA jobs, models replay across machines; no tuning or sentiment run there. \\
+6 & Yes for training and a one-at-a-time tuning sweep: five BistKA jobs, models replay across machines; no sentiment run there. \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -266,7 +296,7 @@ RQ & Short answer \\
   \item \textbf{Survivorship gap:} 13\% of point-in-time member-sessions have no prices.
   \item \textbf{Costs:} 0.20\% per side; no market impact, spreads, board lots or price limits.
   \item \textbf{Sources:} fundamentals, news sentiment and investor flow have no historical data in the window.
-  \item \textbf{Selection:} 35 designs tried on the validation years; the deflated Sharpe ratio corrects only in part.
+  \item \textbf{Selection:} 48 designs tried on the validation years; the deflated Sharpe ratio corrects only in part.
   \item \textbf{Holdout membership:} the 2024 H2 SET50 list was held fixed for 2025--2026.
 \end{itemize}
 \end{frame}

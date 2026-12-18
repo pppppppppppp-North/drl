@@ -709,17 +709,18 @@ Ridge forecast, top two (baseline) & $+1.9\%$ & $+21.7\%$ & 1.240 & 0.59 & $-32.
 \section{Checks After the Holdout}
 \label{sec:post-checks}
 
-After both single evaluations, four questions were checked on the validation years 2016--2022 only.
+After both single evaluations, seven questions were checked on the validation years 2016--2022 only.
 The test years and the holdout were not read again, so these checks cannot change the locked design or
-its results; they add designs to the count that the deflated Sharpe ratio corrects for, 35 in all. Each
+its results; they add designs to the count that the deflated Sharpe ratio corrects for, 48 in all. Each
 check used five seeds at 100{,}000 timesteps and kept the rest of the locked design: the shared-weight
 actor, the sticky slot order, the 20\% cash cap, and the no-trade band for the seed ensemble.
-Table~\ref{tab:post-checks} summarizes them.
+Table~\ref{tab:post-checks} summarizes the checks of the encoder and the inputs, and
+Table~\ref{tab:post-settings} those of the training settings.
 
 \begin{table}[!ht]
 \centering
 \footnotesize
-\caption{Checks after the holdout, point-in-time SET50, validation 2016--2022: means over seven annual folds, five seeds per fold. Cash is the average cash weight. Sharpe ratios are on chained daily returns (1{,}699 sessions), and the last column is the paired difference from the locked design of the same kind (single models or seed ensemble), with its 95\% interval. The locked design uses the LSTM encoder with the technical and the five ETF inputs; the other rows change only the encoder or the market-level inputs, or add four sector inputs per stock. The locked design, the perceptron encoder and the sector inputs were trained on the development machine, the four input sets on the cluster.}
+\caption{Checks after the holdout, point-in-time SET50, validation 2016--2022: means over seven annual folds, five seeds per fold. Cash is the average cash weight. Sharpe ratios are on chained daily returns (1{,}699 sessions), and the last column is the paired difference from the locked design of the same kind (single models or seed ensemble), with its 95\% interval. The locked design uses the LSTM encoder with the technical and the five ETF inputs; the other rows change only the encoder or the inputs: fewer of them (each stock's daily return alone, or the technical inputs without the ETF), or added policy-rate, macro-proxy or sector inputs, or all three (all five sources). The locked design, the perceptron encoder, the daily-return arm and the sector inputs were trained on the development machine, the other input sets on the cluster.}
 \label{tab:post-checks}
 \begin{tabularx}{\textwidth}{@{}Yrrrrl@{}}
 \toprule
@@ -728,20 +729,24 @@ Design & Annual return & Cash & Max DD & Sharpe & $-$ locked design \\
 \multicolumn{6}{@{}l}{\emph{Single models (mean of five seeds)}} \\
 Locked design & 4.6\% & 5.1\% & $-12.5\%$ & 0.33 & \\
 Perceptron encoder & 4.4\% & 6.4\% & $-12.4\%$ & 0.33 & $-0.006$ ($-0.040$, $0.022$) \\
+Daily return only & 4.8\% & 3.3\% & $-12.7\%$ & 0.34 & $+0.006$ ($-0.013$, $0.028$) \\
 Technical inputs only & 4.5\% & 6.0\% & $-12.4\%$ & 0.33 & $-0.001$ ($-0.028$, $0.028$) \\
 + policy rate & 4.6\% & 6.6\% & $-12.2\%$ & 0.34 & $+0.007$ ($-0.026$, $0.047$) \\
 + macro proxies & 4.4\% & 5.2\% & $-12.5\%$ & 0.32 & $-0.012$ ($-0.052$, $0.030$) \\
 + policy rate + macro proxies & 4.6\% & 9.5\% & $-11.7\%$ & 0.35 & $+0.018$ ($-0.018$, $0.052$) \\
 + sector inputs & 4.5\% & 6.4\% & $-12.3\%$ & 0.33 & $-0.005$ ($-0.033$, $0.027$) \\
+All five sources & 4.6\% & 8.6\% & $-11.8\%$ & 0.35 & $+0.015$ ($-0.016$, $0.043$) \\
 \addlinespace
 \multicolumn{6}{@{}l}{\emph{Seed ensemble + no-trade band}} \\
 Locked design & 5.0\% & 5.4\% & $-12.2\%$ & 0.36 & \\
 Perceptron encoder & 5.1\% & 6.5\% & $-12.0\%$ & 0.37 & $+0.012$ ($-0.027$, $0.043$) \\
+Daily return only & 5.4\% & 3.4\% & $-12.5\%$ & 0.37 & $+0.016$ ($-0.007$, $0.046$) \\
 Technical inputs only & 5.2\% & 5.7\% & $-12.2\%$ & 0.37 & $+0.013$ ($-0.021$, $0.048$) \\
 + policy rate & 5.2\% & 6.8\% & $-12.0\%$ & 0.38 & $+0.017$ ($-0.031$, $0.065$) \\
 + macro proxies & 5.0\% & 5.2\% & $-12.1\%$ & 0.36 & $-0.001$ ($-0.046$, $0.038$) \\
 + policy rate + macro proxies & 5.5\% & 9.1\% & $-11.4\%$ & 0.41 & $+0.051$ ($0.002$, $0.089$) \\
 + sector inputs & 5.1\% & 6.6\% & $-12.1\%$ & 0.37 & $+0.010$ ($-0.020$, $0.043$) \\
+All five sources & 5.1\% & 8.2\% & $-11.6\%$ & 0.38 & $+0.024$ ($-0.015$, $0.059$) \\
 \addlinespace
 Equal weight, monthly & 5.6\% & 0.7\% & $-12.7\%$ & 0.38 & \\
 SET50 ETF buy-and-hold & 7.1\% & -- & $-11.2\%$ & 0.50 & \\
@@ -777,7 +782,7 @@ The ensemble with all sources made 5.5\% a year with a Sharpe ratio of 0.41, the
 designs and level with equal weight ($+0.029$, $-0.021$ to $0.071$). It was significantly ahead of the
 locked ensemble ($+0.051$, $0.002$ to $0.089$), but that comparison crosses machines; against the
 technical-only ensemble from the same job, the difference was $+0.038$ ($-0.023$ to $0.085$). Its single
-models were not ahead, it was the best of eight new designs, and, counting 35 designs, its deflated
+models were not ahead, it was the best of eight new designs, and, counting the 35 designs tried by then, its deflated
 Sharpe ratio was 0.15, against 0.13 for equal weight. Its edge came from cash: 12 of its 35 models held
 more than 15\% cash over their year, against 3 of the locked design's 35. That helped in 2020, when the
 ensemble held 15\% cash and lost 6.4\%, against 8.7\% for the locked ensemble, but it also held 11\% cash
@@ -788,7 +793,7 @@ Under the cap, the policy rate no longer lowered the return. Without the cap and
 had cut the seed ensemble's Sharpe ratio significantly (Section~\ref{sec:pit}); with the cap and five
 seeds, the policy-rate ensemble made 5.2\% a year, level with the technical-only ensemble ($+0.004$,
 $-0.046$ to $0.059$). This supports the earlier reading that the shortfall came from cash that depended
-on the seed, which the cap bounds. Under the selection rule no design scored above zero, and the locked
+on the seed, which the cap bounds. Under the selection rule none of these designs scored above zero, and the locked
 ensemble ($-0.16$ points a year) stayed ahead of the macro-proxy ($-0.20$) and all-sources ($-0.41$)
 ensembles. Figure~\ref{fig:post-sources} shows the five ensembles.
 
@@ -816,6 +821,49 @@ return by only $+0.06$ points a year and raised it for 19 of the 35 models. Unde
 sector ensemble scored $-0.157$ points a year, level with the locked ensemble ($-0.160$) and still below
 equal weight.
 
+\paragraph{Price only.} RQ2 compares multi-source agents with price-only agents, and the simplest input
+set had not yet been tried. The locked design was trained on the development machine with each stock's
+daily return as its only input and no market inputs; each member's LSTM still saw its own 30-session
+window, so it could compute momentum or volatility itself. It did as well as the locked design: the
+single models made 4.8\% a year against 4.6\% (Sharpe difference $+0.006$, $-0.013$ to $0.028$), and the
+seed ensembles 5.4\% against 5.0\% ($+0.016$, $-0.007$ to $0.046$). It tilted less (its weights were
+5.1\% from equal weight in total-variation distance, against 7.5\%), held less cash (3.3\% against
+5.1\%) and traded less, so it lost less to equal weight; its ensemble's Sharpe ratio was level with
+equal weight's ($-0.006$, $-0.035$ to $0.033$). Holding the daily returns at their training mean makes
+every stock look the same to the shared-weight actor, and that raised the return of 26 of the 35 models,
+by 0.26 points a year on average. On the point-in-time index, the cumulative ablation that the plan
+describes, from prices to technical inputs to market context, is therefore flat at every step.
+
+\paragraph{Leaving one source out.} One cluster job trained the locked design with all five sources
+(the technical, sector, ETF, policy-rate and macro-proxy inputs) and with each source but one; the arm
+without the sector is the all-sources arm of the earlier job. No source was needed
+(Table~\ref{tab:post-loo}): leaving one out changed the Sharpe ratio by $-0.020$ to $+0.003$ for the
+single models and by $-0.031$ to $+0.026$ for the seed ensembles, and none of the ten differences is
+significant. With all five sources the seed ensemble made 5.1\% a year, level with equal weight
+($+0.002$, $-0.041$ to $0.046$), while its single models trailed equal weight significantly ($-0.034$,
+$-0.087$ to $-0.002$). The trained models read their stock inputs more than their market inputs:
+shuffling a group across sessions moved the portfolio by 3.0\% for the technical inputs and 1.4\% for
+the sector inputs, but by 0.7--0.9\% for each market-level group. Together the market-level sources
+raised the cash holding, to 8.6\% against 4.5--5.9\% when one of them was left out.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\caption{Leaving one source out, point-in-time SET50, validation 2016--2022: paired Sharpe difference from the arm with all five sources trained in the same cluster job (five seeds each), with its 95\% interval. Without the technical indicators, each stock's daily return is kept. The arm without the sector is the all-sources arm of the earlier cluster job.}
+\label{tab:post-loo}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source left out & Single models & Seed ensemble + no-trade band \\
+\midrule
+SET50 ETF inputs & $-0.010$ ($-0.050$, $0.025$) & $0.000$ ($-0.049$, $0.034$) \\
+BOT policy rate & $-0.020$ ($-0.048$, $0.008$) & $-0.022$ ($-0.057$, $0.010$) \\
+Macro proxies & $-0.006$ ($-0.033$, $0.020$) & $-0.005$ ($-0.037$, $0.021$) \\
+Technical indicators & $-0.018$ ($-0.073$, $0.053$) & $-0.031$ ($-0.087$, $0.042$) \\
+Sector & $+0.003$ ($-0.021$, $0.031$) & $+0.026$ ($-0.005$, $0.055$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Retraining on the cluster.} The same job retrained the locked design with seed 42 on every
 validation fold. On the cluster it made 4.8\% a year with a Sharpe ratio of 0.347, against 5.0\% and
 0.351 on the development machine. The two sets of models are not identical: their validation curves
@@ -829,6 +877,67 @@ writing its results was retrained, and its curve and holdings were byte-identica
 carried across machines: the development machine replayed all 140 models of the input-set arms to within
 $4\times10^{-8}$ of the curves saved on the cluster. The job trained 147 models in 14.0 hours on 32 CPUs,
 for 561 service hours.
+
+\paragraph{Training settings.} The locked design used the library's PPO defaults, apart from 128 steps
+per rollout and minibatches of 64, and they had never been tuned. A cluster job trained the locked
+design again with these settings, and with seven variants that each changed one setting: A2C instead of
+PPO, a learning rate of 0.0001 or 0.001 instead of 0.0003, an entropy coefficient of 0.01 instead of 0,
+a discount of 0.999 instead of 0.99, a GAE $\lambda$ of 0.99 instead of 0.95, and 512 steps per rollout.
+The A2C variant used the library's A2C defaults with 64 steps per rollout, so it changed the algorithm as
+a whole. Table~\ref{tab:post-settings} compares each variant with the locked settings retrained in the
+same job. No setting lifted the design above equal weight: every PPO variant's seed ensemble trailed it,
+and the single models of six of the eight arms trailed it significantly. Against the locked settings,
+the PPO variants moved the Sharpe ratio by $-0.006$ to $+0.039$. Corrected for the fourteen comparisons
+by Holm's method, only the single models' gain with 512 steps per rollout remained ($+0.039$, $0.021$ to
+$0.060$). With 512 steps the policy is updated a quarter as often for the same number of gradient steps;
+it stayed nearer equal weight and traded less, and still trailed equal weight. The locked settings
+retrained on the cluster were themselves a little behind the run on the development machine ($-0.018$,
+$-0.038$ to $0.003$, for the single models), a gap as large as most of the setting changes.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\caption{Training settings, point-in-time SET50, validation 2016--2022: mean annual return of the single models (mean of five seeds) and of the seed ensemble with the no-trade band, and the paired Sharpe difference from the locked settings retrained in the same cluster job, with its 95\% interval. Each variant changes one training setting of the locked design; the last learned row is the locked design's run on the development machine.}
+\label{tab:post-settings}
+\begin{tabularx}{\textwidth}{@{}Yrrll@{}}
+\toprule
+Setting & Single & Ensemble & Single $-$ locked & Ensemble $-$ locked \\
+\midrule
+Locked settings, cluster & 4.3\% & 4.9\% & & \\
+A2C instead of PPO & 5.1\% & 5.8\% & $+0.056$ ($-0.005$, $0.116$) & $+0.061$ ($-0.002$, $0.119$) \\
+Learning rate 0.0001 & 4.7\% & 5.3\% & $+0.024$ ($-0.005$, $0.057$) & $+0.022$ ($-0.009$, $0.054$) \\
+Learning rate 0.001 & 4.7\% & 5.1\% & $+0.026$ ($-0.080$, $0.137$) & $+0.016$ ($-0.095$, $0.124$) \\
+Entropy coefficient 0.01 & 4.4\% & 4.8\% & $+0.005$ ($-0.024$, $0.029$) & $-0.006$ ($-0.038$, $0.020$) \\
+Discount 0.999 & 4.4\% & 4.8\% & $+0.011$ ($-0.017$, $0.037$) & $-0.003$ ($-0.028$, $0.026$) \\
+GAE $\lambda$ 0.99 & 4.7\% & 5.0\% & $+0.028$ ($0.005$, $0.052$) & $+0.014$ ($-0.014$, $0.038$) \\
+512 steps per rollout & 5.0\% & 5.3\% & $+0.039$ ($0.021$, $0.060$) & $+0.025$ ($-0.002$, $0.054$) \\
+Locked design, development machine & 4.6\% & 5.0\% & $+0.018$ ($-0.003$, $0.038$) & $+0.009$ ($-0.014$, $0.033$) \\
+\addlinespace
+Equal weight, monthly & \multicolumn{2}{r}{5.6\%} & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A2C did best. Its seed ensemble made 5.8\% a year, against 4.9\% with the locked settings and 5.6\% for
+equal weight ($+0.030$, $-0.028$ to $0.092$), and it was ahead of PPO by $+0.061$ ($-0.002$ to
+$0.119$); neither difference is significant. It traded more than PPO, 5.5 times its capital a year
+after the first purchase against 3.5, and its seeds disagreed more. Under the selection rule it scored
+$+0.41$ points a year, the first DRL design above zero, but that rested on two years. In 2020 all five
+of its seeds beat equal weight. In 2021 one model made 21.1\% against 11.9\% for equal weight, turning
+over 25.6 times its capital, while the other four trailed. Without that model the ensemble scored
+$-0.73$; without any other, $+0.30$ to $+0.76$. Counting 48 designs, its deflated Sharpe ratio was 0.12,
+against 0.11 for equal weight. The test years and the holdout have been read, so it could be tested only
+on new years, and the locked design is unchanged. Figure~\ref{fig:post-settings} shows the eight seed
+ensembles. The job trained 280 models in 23.7 hours for 948 service hours, an A2C model in about half an
+hour against about three hours for PPO, and the development machine replayed every model to within
+$2.1\times10^{-7}$ of its curve.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{docs/figures/pit_hyperparameter_ensembles_chained_equity_20261203.png}
+\caption{Point-in-time SET50, validation 2016--2022, training settings: chained value of the seed ensemble with the no-trade band for each setting (five seeds each), with the ETF and equal weight. ``Locked design (Mac run)'' is the locked design trained on the development machine; the other ensembles were trained on the cluster. Each year uses models trained only on earlier years; net of costs.}
+\label{fig:post-settings}
+\end{figure}
 
 \section{Interpretation}
 \label{sec:ext-interpretation}
@@ -866,8 +975,10 @@ the market ETF. On the five starter stocks, A2C trailed equal weight. On the sea
 matched equal weight in a falling year and trailed it in a rising one, in which it held cash up to its
 cap, and over the two folds its Sharpe shortfall against equal weight was significant.
 Checks made afterwards on the validation years agree. A perceptron encoder did as well as the LSTM,
-and under the cash cap no input set, from the technical inputs alone to all the sources and the stocks'
-sectors, changed the result measurably; the earlier loss from the policy rate disappeared (Section~\ref{sec:post-checks}).
+and under the cash cap no input set, from the daily returns alone to all the sources and the stocks'
+sectors, changed the result measurably; no single source was needed, and the earlier loss from the
+policy rate disappeared. Nor did any of seven changes to the training settings lift the design above
+equal weight (Section~\ref{sec:post-checks}).
 The evidence therefore does not support a claim that this DRL design improves long-term profit in the
 Thai stock market. Such a claim would need a policy that adds value over equal weight after costs,
 survivorship-free licensed data, and the remaining data sources (fundamentals, news sentiment,
@@ -881,8 +992,8 @@ has not yet used.
   \item \textbf{Exploratory data tier.} Prices, the ETF series, and the macro proxies come from Yahoo Finance, not from the licensed SETSMART package requested for the project. Yahoo prices are adjusted for splits and dividends but carry no trading-status, suspension, or corporate-action records, so a suspended stock and a missing price look the same. On many real trading days of 2024, Yahoo also repeats the previous price with zero volume, which affects the 2024 test year (Section~\ref{sec:test}).
   \item \textbf{Survivorship.} The point-in-time membership is official, but 38 of its 227 tickers, mostly delisted or merged companies, have no prices. They account for 13\% of SET50 member-sessions. The missing names bias the results in both directions: failed companies that Yahoo dropped would have lowered an equal-weight return, and companies taken over at a premium would have raised it. Only the ETF benchmark is free of this gap. Results on fixed stock lists are biased in a known direction: choosing today's SET50 members with hindsight added 6.6 percentage points a year to equal weight (Section~\ref{sec:pit}).
   \item \textbf{Cost model.} Every trade pays 0.15\% commission plus 0.05\% slippage per side, which covers the published explicit cost of about 0.176\%. Market impact, the wider bid--ask spreads of smaller members, board lots, daily price limits, and the minimum tick are not modelled. The costs of high-turnover policies are therefore, if anything, understated.
-  \item \textbf{Macro and alternative data.} The daily macro proxies are market prices and therefore point-in-time; on the uncapped point-in-time agent they lowered the return (Section~\ref{sec:pit}), and with the cash cap they made no measurable difference (Section~\ref{sec:post-checks}). The Bank of Thailand macro history, however, is a current revised vintage, so it was kept out of the models. The official policy-rate decision history is point-in-time; added to the uncapped point-in-time agent, it lowered the return, and the trained models barely used it (Section~\ref{sec:pit}); with the cap it made no difference (Section~\ref{sec:post-checks}). Fundamentals cover only recent years for the five starter stocks, and news sentiment and investor flow are implemented without historical data. The stocks' sectors, from the official lists, were added under the cap and made no measurable difference (Section~\ref{sec:post-checks}). The \emph{multi-source} claim therefore rests on price, technical, market, macro-proxy, policy-rate, and sector inputs only. Of these, only market context helped, borderline and only on the five starter stocks; on the point-in-time index it added nothing over the technical inputs.
-  \item \textbf{Selection on validation years.} Designs were compared and chosen on the validation years, so the chosen design's validation performance is optimistic. The sticky slot order, the shared-weight actor, the seed ensemble, the no-trade band, the cash cap and the training budget, for example, were chosen after seeing earlier point-in-time runs. The deflated Sharpe ratio corrects for this only in part. The test years were read once, after the designs were locked, but two years are too few to separate the leading strategies. The sealed holdout (2025 to 4 November 2026) was then read once for each design; the point-in-time stage needed a second attempt after its first stopped while loading the data, before any model was trained. For the holdout, the point-in-time membership is the 2024 H2 list held fixed, so the index revisions of 2025 and 2026 are ignored. The checks of Section~\ref{sec:post-checks} came after both evaluations and used the validation years only; they raise the count of designs to 35.
-  \item \textbf{Training budget, seeds and settings.} Most models trained for 100{,}000 timesteps with three seeds on the 8~GB development machine. Only the five algorithms on the five starter stocks and the shared-weight point-in-time design were trained for 300{,}000 timesteps with five seeds, on the HPC cluster, and longer training mainly raised the cash holding (Section~\ref{sec:budget}). The budget was not tuned, and neither were the algorithms' settings: the off-policy algorithms ran with fixed replay and batch settings and no limit on weekly weight changes, and were compared on the five starter stocks only.
+  \item \textbf{Macro and alternative data.} The daily macro proxies are market prices and therefore point-in-time; on the uncapped point-in-time agent they lowered the return (Section~\ref{sec:pit}), and with the cash cap they made no measurable difference (Section~\ref{sec:post-checks}). The Bank of Thailand macro history, however, is a current revised vintage, so it was kept out of the models. The official policy-rate decision history is point-in-time; added to the uncapped point-in-time agent, it lowered the return, and the trained models barely used it (Section~\ref{sec:pit}); with the cap it made no difference (Section~\ref{sec:post-checks}). Fundamentals cover only recent years for the five starter stocks, and news sentiment and investor flow are implemented without historical data. The stocks' sectors, from the official lists, were added under the cap and made no measurable difference (Section~\ref{sec:post-checks}). A price-only agent did as well as the richer ones, and leaving any one source out of all of them changed nothing measurable. The \emph{multi-source} claim therefore rests on price, technical, market, macro-proxy, policy-rate, and sector inputs only. Of these, only market context helped, borderline and only on the five starter stocks; on the point-in-time index it added nothing over the technical inputs.
+  \item \textbf{Selection on validation years.} Designs were compared and chosen on the validation years, so the chosen design's validation performance is optimistic. The sticky slot order, the shared-weight actor, the seed ensemble, the no-trade band, the cash cap and the training budget, for example, were chosen after seeing earlier point-in-time runs. The deflated Sharpe ratio corrects for this only in part. The test years were read once, after the designs were locked, but two years are too few to separate the leading strategies. The sealed holdout (2025 to 4 November 2026) was then read once for each design; the point-in-time stage needed a second attempt after its first stopped while loading the data, before any model was trained. For the holdout, the point-in-time membership is the 2024 H2 list held fixed, so the index revisions of 2025 and 2026 are ignored. The checks of Section~\ref{sec:post-checks} came after both evaluations and used the validation years only; they raise the count of designs to 48. One of them, the A2C seed ensemble, scored above zero under the selection rule, but on one model's year, and it can no longer be tested on unseen years.
+  \item \textbf{Training budget, seeds and settings.} Most models trained for 100{,}000 timesteps with three seeds on the 8~GB development machine. Only the five algorithms on the five starter stocks and the shared-weight point-in-time design were trained for 300{,}000 timesteps with five seeds, on the HPC cluster, and longer training mainly raised the cash holding (Section~\ref{sec:budget}). The budget was not tuned. The locked design's training settings were varied only after the holdout, one at a time and on the validation years, and none changed the conclusion (Section~\ref{sec:post-checks}); no search over combinations was run. The off-policy algorithms ran with fixed replay and batch settings and no limit on weekly weight changes, and were compared on the five starter stocks only.
   \item \textbf{Slot order and turnover.} With the dense policy head, the agent scores slot positions rather than stocks, so any change in the slot order changes portfolio weights. The sticky slot order removes almost all of these changes, and the shared-weight actor removes the dependence entirely, as checked on all 21 of its trained models. Neither limits the policy's own week-to-week reweighting: after the initial purchase, the shared-weight agent still turned over 3.4 times its capital a year, against 0.9 for equal weight. A 0.5-point no-trade band cut this to 0.7 times a year in the seed ensemble. Its width was not tuned, and part of its gain, in 2020, came from cash it happened to leave in place. Training with the band cut turnover as well, but doubled the average cash holding, to 19\%.
 \end{enumerate}
