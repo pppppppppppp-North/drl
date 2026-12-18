@@ -1,0 +1,132 @@
+# Reward against equal weight and a fully invested agent: arms of the locked point-in-time design
+# (milestones M1 and M6, RQ1), 2026-12-18. The locked design is pit_plan_weekly_lstm_shared_cashcap of
+# config/pit_walk_forward_experiment.yaml: the shared-weight actor, sticky slots, the 20% cash cap, the plan
+# reward (log return + 0.1 x differential Sharpe - 0.5 x new drawdown), weekly decisions and the eleven stock
+# technical inputs plus five SET50 ETF market inputs. The agent's main weaknesses were cash and holding
+# almost exactly equal weight. Three arms, fixed before any run and not tuned:
+# - pit_cashcap_rel_ew: the same reward, with every term measured against an equal-weight portfolio of the
+#   tradable members (reward.benchmark = equal_weight in src/envs/point_in_time_env.py): the log return
+#   relative to it, the differential Sharpe ratio of that relative return, and the new drawdown of the wealth
+#   relative to it. Only subtracting equal weight's return would not change the best policy; measuring the
+#   Sharpe and drawdown terms against it does, since cash in a rising market becomes a relative drawdown.
+# - pit_cashcap_full: the cash target capped at 0% instead of 20%, so the agent is fully invested like both
+#   benchmarks. The holdout's 2026 shortfall came with about 17% cash; this arm was suggested after seeing it.
+# - pit_cashcap_rel_ew_full: both changes.
+# Nothing else changes: data, splits, base settings and the rest of each variant are those of the locked
+# design (tests/test_pit_relative_reward_config.py). Validation years 2016-2022 only; the test years and the
+# sealed holdout are never read. Every test and holdout result was already used once, so these arms are checks
+# after the holdout for the report's discussion; they cannot change the locked design or its results. The
+# reference arm is pit_cashcap_hp_locked of BistKA job 4732 (the locked design retrained on BistKA).
+project:
+  name: pit_relative_reward_cashcap
+  seed: 42
+data:
+  membership: data/reference/set50_set100_membership_2012_2024.csv
+  price_map: data/raw/extended/set100_2012_2024_additions/member_price_map_2012_2024.csv
+  prices:
+  - data/raw/extended/prices_set100_union_2012_2024.csv.gz
+  - data/raw/extended/set100_2012_2024_additions/prices_set100_2012_2024_additions.csv.gz
+  index: data/raw/extended/index_set50_etf_2012_2024.csv
+  index_name: set50_etf
+  universe: set50
+splits:
+  validation_end: '2022-12-30'
+universe:
+  num_slots: 50
+  min_history_sessions: 60
+features:
+  lookback: 30
+  stock_columns:
+  - return_1d
+  - return_5d
+  - return_20d
+  - volatility_20d
+  - ma_ratio_10
+  - ma_ratio_30
+  - rsi_14
+  - macd
+  - bollinger_z
+  - atr_14
+  - volume_ratio_20
+  market_columns:
+  - set50_etf_return_1d
+  - set50_etf_return_5d
+  - set50_etf_return_20d
+  - set50_etf_volatility_20d
+  - set50_etf_ma_ratio_20
+base:
+  environment:
+    initial_cash: 1000000.0
+    transaction_cost: 0.0015
+    slippage: 0.0005
+    rebalance_every: 5
+    train_random_start: true
+    train_episode_length: 504
+    reward:
+      type: plan_main
+      sharpe_weight: 0.1
+      sharpe_eta: 0.01
+      drawdown_penalty: 0.5
+      drawdown_mode: increment
+      turnover_penalty: 0.0
+      scale: 100.0
+  training:
+    algo: ppo
+    total_timesteps: 100000
+    gamma: 0.99
+    normalize_observations: true
+    verbose: 0
+    policy:
+      features_extractor: asset_lstm
+      market_feature_columns:
+      - set50_etf_return_1d
+      - set50_etf_return_5d
+      - set50_etf_return_20d
+      - set50_etf_volatility_20d
+      - set50_etf_ma_ratio_20
+      hidden_size: 32
+      fusion_size: 16
+      net_arch:
+      - 64
+      - 64
+seeds:
+- 42
+- 43
+- 44
+- 45
+- 46
+variants:
+- name: pit_cashcap_rel_ew
+  description: Locked design with the reward measured against equal weight
+  environment:
+    max_cash_weight: 0.2
+    reward:
+      benchmark: equal_weight
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+- name: pit_cashcap_full
+  description: Locked design fully invested (cash target capped at 0%)
+  environment:
+    max_cash_weight: 0.0
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
+- name: pit_cashcap_rel_ew_full
+  description: Locked design with the reward against equal weight and fully invested
+  environment:
+    max_cash_weight: 0.0
+    reward:
+      benchmark: equal_weight
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    policy:
+      actor: shared_asset
