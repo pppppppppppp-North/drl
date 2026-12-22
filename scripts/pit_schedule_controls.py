@@ -6,7 +6,8 @@ benchmark through its schedule alone. These controls hold the same constant equa
 on the agent's schedule, so what is left between a design and its control comes from the policy:
 
 - ``pit_equal_weight_weekly``: every five sessions, no band (the schedule of a single model);
-- ``pit_equal_weight_weekly_band``: every five sessions with the band (the schedule of an ensemble + band).
+- ``pit_equal_weight_weekly_band``: every five sessions with the band (the schedule of an ensemble + band);
+- ``pit_equal_weight_monthly_band``: every 21 sessions with the band (an ensemble + band that decides monthly).
 
 Same sessions, members, costs and accounting as ``scripts.run_pit_walk_forward``; no model, no parameters, no
 training. Prices after ``splits.validation_end`` are dropped as soon as they are loaded, so the test years and the
@@ -28,14 +29,16 @@ from scripts.run_pit_walk_forward import (_deep_merge, baseline_curves, equal_we
 
 WEEKLY = "pit_equal_weight_weekly"
 WEEKLY_BAND = "pit_equal_weight_weekly_band"
+MONTHLY_BAND = "pit_equal_weight_monthly_band"
 
 
 def control_curves(base: dict, val: pd.DataFrame, mask: pd.DataFrame, band: float) -> list[tuple[str, pd.DataFrame, pd.DataFrame]]:
-    """(name, curve, holdings) of the two controls on the config's own decision schedule."""
+    """(name, curve, holdings) of each control; the weekly ones use the config's own decision schedule."""
     out = []
-    for name, width in ((WEEKLY, 0.0), (WEEKLY_BAND, float(band))):
+    for name, width, every in ((WEEKLY, 0.0, None), (WEEKLY_BAND, float(band), None), (MONTHLY_BAND, float(band), 21)):
         config = _deep_merge(base, {"environment": {"no_trade_band": width}, "universe": {"slot_order": "sticky"}})
-        curve, holdings = rollout(make_env(config, val, mask, training=False), equal_weight_policy, name)
+        env = make_env(config, val, mask, training=False, rebalance_every=every)
+        curve, holdings = rollout(env, equal_weight_policy, name)
         out.append((name, curve, holdings))
     return out
 

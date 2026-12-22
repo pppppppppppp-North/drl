@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from scripts.pit_schedule_controls import WEEKLY, WEEKLY_BAND, control_curves
+from scripts.pit_schedule_controls import MONTHLY_BAND, WEEKLY, WEEKLY_BAND, control_curves
 from tests.test_point_in_time_env import _env, _membership, _panel
 
 ALL = {"A.BK": (0, 80), "B.BK": (0, 80), "C.BK": (0, 80)}
@@ -29,6 +29,12 @@ def test_the_weekly_control_returns_to_equal_weight_every_five_sessions() -> Non
     assert len(traded) > 2 and set(traded % 5) == {0}
     assert curve["turnover"].iloc[1] == pytest.approx(1.0)  # fully invested from the first decision
     assert set(holdings["ticker"]) == set(ALL)
+
+
+def test_the_monthly_control_trades_on_the_benchmark_schedule_only() -> None:
+    turnover = _controls(0.0)[MONTHLY_BAND][0]["turnover"].to_numpy()[1:]
+    traded = np.flatnonzero(turnover > 1e-12)
+    assert len(traded) > 1 and set(traded % 21) == {0}
 
 
 def test_the_band_only_removes_small_trades() -> None:
