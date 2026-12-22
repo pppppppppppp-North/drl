@@ -3,9 +3,9 @@
 Last full remote evidence: 2026-07-26
 
 Latest connection probe: 2026-07-31
-Latest connection and code copy: 2026-12-02 (three files; see job 4732); results copied back 2026-12-03
+Latest connection and code copy: 2026-12-22 (see job 5004 and its follow-ups); results copied back the same day
 
-Latest job check: 2026-12-03 (job 4732 completed)
+Latest job check: 2026-12-22 (jobs 5098, 5099 and 5100 completed; none queued)
 
 ## 2026-11-22 Connection And Code Copy
 
@@ -73,6 +73,11 @@ Latest job check: 2026-12-03 (job 4732 completed)
   - **Task times** with 32 at once: 2.8–3.0 hours on average for the PPO arms (longest 3.06 hours) and 0.54 hours for A2C (longest 0.58).
   - **Connection:** the control-master session dropped twice while the job ran (about 12:09 and 15:39 on 2026-12-03, probably when the Mac slept); the user signed in again each time. The job was not affected.
   - **Copied to the Mac** with `rsync`, model files included (2,800 files, 238 MB: 280 curves with their `ppo_model.zip` or `a2c_model.zip`, and the task logs; 13 seconds), into `~/drl_runs/pit_hyperparameter_cashcap_bistka_20261202/`, with `logs/pool_4732.out` and `pool_4732.err` in `~/drl_runs/logs_hp_20261203/`. The SHA-256 of every file matched BistKA's (manifest `logs_hp_20261203/bistka_4732_results.sha256`). Every model replayed its curve on the Mac to within 2.1 × 10⁻⁷. Analysis: [report](../docs/hyperparameter_sensitivity_20261203.md).
+- **Job `5004`, reward against equal weight and a fully invested agent (operator-requested, submitted 11:14 on 2026-12-18; "colab or hpc only", then "Signed in to both"):** `sbatch --mem=48G --time=1-00:00:00 --job-name=drl_pool_rel --export=ALL,PROJECT_DIR=$PWD,POOL=slurm/pools/bistka_20261218.tasks slurm/walk_forward_pool.sbatch` in `/lustrefs/project/25sfcs03/drl_thai_stock_20261122`, on `bistka-compute-01` with 32 CPUs. The SHA-256 of all 196 job files matched commit `a977f70`; replaced files are in `logs/replaced_20261218/`.
+  - **Finished** at 21:09 the same day (`COMPLETED`, 9 h 56 min; peak memory 32.9 GiB of 48 GB). The smoke stage passed in two minutes; all 105 tasks finished, none `FAILED`, and the error log is empty. Cost 357 SHr.
+  - **Follow-up jobs:** `5005` (ensembles) failed after 4 seconds, because the script did not wait for its own evaluations; fixed in `ffdc6a5`. `5006` depended on it and was cancelled. On 2026-12-22 `5098` (ensembles, 1 min 15 s), `5099` (analysis, 4 min 2 s) and `5100` (controls and leave-one-seed-out, 3 min 10 s) all completed, for about 1 SHr together.
+  - **Balance** at 23:29 on 2026-12-22: 332,541 of 600,000 billing minutes used, about 4,458 SHr left; no job queued.
+  - **Copied to the Mac** with `rsync`; the SHA-256 of every file matched BistKA's. Results: [report](../docs/relative_reward_20261218.md).
 
 ## 2026-07-31 Connection And Sync Boundary
 
