@@ -70,6 +70,7 @@ Single models, mean of 35 (7 years × 5 seeds):
 
 - **Costs are the gap.** Before costs a fully invested model earns 5.99%, about what monthly equal weight does (6.01%). But it pays 0.97 points in costs against 0.40, so it trails. Averaging five seeds and skipping small trades cuts the cost to 0.38 points, and the ensemble ends ahead.
 - **The reward against equal weight did not remove cash.** Five of its 35 models held more than 15% cash on average, against four of the locked design's 35.
+- **Why that reward changes little:** its main term is the log return minus equal weight's log return, and equal weight's return does not depend on what the agent does. So that term ranks the agent's choices exactly as before. Only the smaller Sharpe-ratio and drawdown terms change what is rewarded.
 
 ## Two checks on the fully invested ensemble
 
