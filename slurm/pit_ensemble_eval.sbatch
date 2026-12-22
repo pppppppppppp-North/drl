@@ -34,12 +34,18 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=
 export PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/pycache_${USER:-drl}_${SLURM_JOB_ID:-local}"
 echo "host $(hostname) start $(date -Is) list $ENSEMBLES"
 "$PYTHON" --version
-grep -vE '^[[:space:]]*(#|$)' "$ENSEMBLES" | while read -r config source variant out; do
+# The loop reads from a process substitution, not a pipe: in a pipe it would run in a subshell and "wait" would not
+# see its background evaluations (job 5005 ended after 4 seconds that way).
+pids=()
+while read -r config source variant out; do
   echo "$(date -Is) $variant from $source -> $out"
   "$PYTHON" -m scripts.evaluate_pit_seed_ensemble --config "$config" --source-run "$source" --variant "$variant" \
     --output-dir "$out" --band "$BAND" --modes ensemble_band > "$out.log" 2>&1 &
-done
-wait
+  pids+=($!)
+done < <(grep -vE '^[[:space:]]*(#|$)' "$ENSEMBLES")
+failed=0
+for pid in "${pids[@]}"; do wait "$pid" || failed=$((failed + 1)); done
+echo "$(date -Is) ${#pids[@]} evaluations ended, $failed failed"
 for out in $(grep -vE '^[[:space:]]*(#|$)' "$ENSEMBLES" | awk '{print $4}'); do
   test -f "$out/ensemble_receipt.json" || { echo "missing $out/ensemble_receipt.json (see $out.log)"; exit 1; }
 done
