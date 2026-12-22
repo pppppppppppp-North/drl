@@ -1,0 +1,6 @@
+# Seed ensembles with the 0.5-point band for the 2026-12-18 arms and, recomputed on BistKA, the reference arm.
+# Format: <config> <source run> <variant> <output dir>
+config/pit_relative_reward_cashcap.yaml results/pit_relative_reward_cashcap_bistka_20261218 pit_cashcap_rel_ew results/pit_rel_ew_ensemble_20261218
+config/pit_relative_reward_cashcap.yaml results/pit_relative_reward_cashcap_bistka_20261218 pit_cashcap_full results/pit_full_ensemble_20261218
+config/pit_relative_reward_cashcap.yaml results/pit_relative_reward_cashcap_bistka_20261218 pit_cashcap_rel_ew_full results/pit_rel_ew_full_ensemble_20261218
+config/pit_hyperparameter_cashcap.yaml results/pit_hyperparameter_cashcap_bistka_20261202 pit_cashcap_hp_locked results/pit_hp_locked_ensemble_bistka_20261218

@@ -29,6 +29,10 @@ slots are masked out of the allocation. ``slot_order`` sets how the tradable mem
   until cash equals the cap. For the logits this is the same as lowering the cash logit; a weight
   vector with nothing invested is spread evenly over the tradable slots. The cap applies to the
   target: the no-trade band and price drift between decisions can leave the cash held above it.
+- **Reward against equal weight** (``reward_config.benchmark="equal_weight"``, default ``"none"``):
+  the reward's return, ratio and drawdown terms use the return relative to an equal-weight portfolio
+  of the members tradable at that session, ``(1 + R) / (1 + R_ew) - 1``, and the drawdown of the
+  wealth relative to it. Holding cash while the members rise then shows up as a relative drawdown.
 
 Observation (compatible with ``AssetTemporalExtractor`` with ``num_assets=K``): a
 ``lookback x K x F`` window, where F is the stock features, then the market features, then a
@@ -224,6 +228,8 @@ class PointInTimeSlotEnv(LongTermTradingEnv):
         self._ema_mean = 0.0
         self._ema_second = 0.0
         self._ema_downside_second = 0.0
+        self.relative_value = 1.0
+        self.relative_peak = 1.0
         return self._observation(), self._step_info(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
     def slot_tickers(self, step: int | None = None) -> list[str]:
@@ -303,8 +309,19 @@ class PointInTimeSlotEnv(LongTermTradingEnv):
         self.portfolio_value *= 1.0 + net
         self.peak_value = max(self.peak_value, self.portfolio_value)
         drawdown = 1.0 - self.portfolio_value / self.peak_value if self.peak_value else 0.0
-        reward, ratio_term = self._reward(net, turnover, drawdown)
-        self.previous_drawdown = drawdown
+        benchmark_return = relative = None
+        if self.reward_config.benchmark == "equal_weight":
+            # The same reward, measured against an equal-weight portfolio of the tradable members.
+            benchmark_return = self._equal_weight_return(step, tradable)
+            relative = (1.0 + net) / (1.0 + benchmark_return) - 1.0
+            self.relative_value *= 1.0 + relative
+            self.relative_peak = max(self.relative_peak, self.relative_value)
+            relative_drawdown = 1.0 - self.relative_value / self.relative_peak
+            reward, ratio_term = self._reward(relative, turnover, relative_drawdown)
+            self.previous_drawdown = relative_drawdown
+        else:
+            reward, ratio_term = self._reward(net, turnover, drawdown)
+            self.previous_drawdown = drawdown
 
         growth = 1.0 + gross
         self.weights = np.clip(target * (1.0 + returns) / growth, 0.0, None) if growth > 0 else np.zeros_like(target)
@@ -314,7 +331,17 @@ class PointInTimeSlotEnv(LongTermTradingEnv):
         info = self._step_info(net, turnover, drawdown, cost, slippage_cost, forced_turnover)
         info.update(gross_return=gross, rebalanced=bool(rebalance), differential_ratio=ratio_term,
                     tradable_count=int(tradable.sum()))
+        if benchmark_return is not None:
+            info.update(benchmark_return=benchmark_return, relative_return=relative,
+                        relative_value=self.relative_value)
         return self._observation(), float(reward), terminated, False, info
+
+    def _equal_weight_return(self, step: int, tradable: np.ndarray) -> float:
+        """Return from ``step`` to ``step + 1`` of equal weights over the members tradable at ``step``."""
+        if not tradable.any():
+            return 0.0
+        prices = self.close_prices[step : step + 2, tradable]
+        return float(np.mean(prices[1] / prices[0] - 1.0))
 
     # ----------------------------------------------------------------------------- views
 

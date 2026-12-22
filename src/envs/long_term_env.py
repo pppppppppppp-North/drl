@@ -9,7 +9,8 @@ left untouched. ``LongTermTradingEnv`` lives here instead. With default options 
   compounded multiplicatively, and weights that drift with returns between decisions;
 - ``reward_config.type``: ``simple`` | ``log_return`` | ``plan_main`` (log return + differential
   Sharpe) | ``sortino`` (log return + differential downside-deviation ratio), with
-  ``drawdown_mode="increment"`` to penalize only new drawdown;
+  ``drawdown_mode="increment"`` to penalize only new drawdown; ``reward_config.benchmark`` is only
+  supported by ``PointInTimeSlotEnv`` (this class rejects anything but ``"none"``);
 - ``rebalance_every=k``: a new allocation only every ``k`` sessions;
 - ``random_start`` / ``episode_length``: random contiguous training episodes;
 - ``action_transform="softmax"``: ``N + 1`` logits (last = cash) mapped to weights. An ``N``-length
@@ -29,6 +30,7 @@ REWARD_TYPES = ("simple", "log_return", "plan_main", "sortino")
 DRAWDOWN_MODES = ("level", "increment")
 ACCOUNTING_MODES = ("legacy", "self_financing")
 ACTION_TRANSFORMS = ("clip", "softmax")
+REWARD_BENCHMARKS = ("none", "equal_weight")
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,10 @@ class LongTermRewardConfig:
     - ``plan_main``: ``alpha * log(1 + R) + beta * dSharpe - gamma * drawdown_term - lambda * turnover``
       (implementation plan section 5), with the Moody-Saffell differential Sharpe ratio.
     - ``sortino``: like ``plan_main`` with the differential downside-deviation ratio.
+    - ``benchmark="equal_weight"`` (``PointInTimeSlotEnv`` only): every term above is computed on the
+      portfolio's return relative to an equal-weight portfolio of the tradable members,
+      ``(1 + R) / (1 + R_ew) - 1``, and the drawdown on the wealth relative to it. The default
+      ``"none"`` leaves the reward unchanged.
     """
 
     return_weight: float = 1.0
@@ -51,6 +57,7 @@ class LongTermRewardConfig:
     sharpe_eta: float = 0.01
     sharpe_clip: float = 5.0
     scale: float = 1.0
+    benchmark: str = "none"
 
     def __post_init__(self) -> None:
         if self.type not in REWARD_TYPES:
@@ -63,6 +70,8 @@ class LongTermRewardConfig:
             raise ValueError("reward.sharpe_clip must be positive")
         if self.scale <= 0:
             raise ValueError("reward.scale must be positive")
+        if self.benchmark not in REWARD_BENCHMARKS:
+            raise ValueError(f"reward.benchmark must be one of {REWARD_BENCHMARKS}; got {self.benchmark!r}")
 
 
 def differential_sharpe(net_return: float, mean: float, second_moment: float) -> float:
@@ -126,6 +135,8 @@ class LongTermTradingEnv(gym.Env):
         self.max_position_weight = float(max_position_weight)
         self.min_cash_weight = float(min_cash_weight)
         self.reward_config = reward_config or LongTermRewardConfig()
+        if self.reward_config.benchmark != "none":
+            raise ValueError("reward.benchmark is only supported by PointInTimeSlotEnv")
         self.accounting = str(accounting)
         self.rebalance_every = int(rebalance_every)
         self.random_start = bool(random_start)
