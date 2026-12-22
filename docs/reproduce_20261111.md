@@ -312,6 +312,7 @@ These read the validation years 2016–2022 only; they leave the locked design a
 - **Data sources** ([report](source_ablation_20261127.md#commands)): four input sets of the locked design and a seed-42 retrain, BistKA job 4528, `slurm/pools/bistka_20261126.tasks`.
 - **Sector** ([report](sector_inputs_20261127.md#commands)): the locked design plus four sector inputs, local.
 - **Coverage of each source** ([table](source_coverage_20261127.md#command)): no training.
+- **Reward against equal weight and a fully invested agent** ([report](relative_reward_20261218.md#commands)): three arms of the locked design, BistKA jobs 5004 and 5098–5100, `slurm/pools/bistka_20261218.tasks`.
 
 The sector arm and the coverage table, from the repository root (three workers, about 9 hours for the 35 models):
 
