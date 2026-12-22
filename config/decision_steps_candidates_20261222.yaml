@@ -1,0 +1,28 @@
+# Learning from decisions only, with less exploration noise (config/pit_decision_steps_full.yaml, prepared 2026-12-22):
+# four fully invested arms beside pit_cashcap_full (BistKA job 5004), all trained on BistKA with five seeds and scored
+# by the decision-7 rule on the validation years only (scripts/rank_final_candidates.py). A check made after the test
+# and holdout stages, not a new selection. Timesteps count decisions for the new arms. Run folders are relative to --base.
+universes:
+  point_in_time: {reference: pit_equal_weight_monthly, benchmark: set50_etf_buy_hold}
+
+candidates:
+  - {id: pit_full_100k_5seeds, universe: point_in_time, label: "Fully invested, daily steps, 100k (5 seeds)", timesteps: 100000,
+     policy: pit_cashcap_full, seeds: [42, 43, 44, 45, 46], runs: [pit_relative_reward_cashcap_bistka_20261218]}
+  - {id: pit_full_100k_ensemble_band_5seeds, universe: point_in_time, label: "Fully invested, daily steps, ensemble + band", timesteps: 100000,
+     policy: pit_cashcap_full_ensemble_band, runs: [pit_full_ensemble_20261218]}
+  - {id: pit_full_steps_20k_5seeds, universe: point_in_time, label: "Decision steps, 20k decisions (5 seeds)", timesteps: 20000,
+     policy: pit_full_steps_20k, seeds: [42, 43, 44, 45, 46], runs: [pit_decision_steps_full_bistka_20261222]}
+  - {id: pit_full_steps_20k_ensemble_band_5seeds, universe: point_in_time, label: "Decision steps, 20k decisions, ensemble + band", timesteps: 20000,
+     policy: pit_full_steps_20k_ensemble_band, runs: [pit_full_steps_20k_ensemble_20261222]}
+  - {id: pit_full_steps_5seeds, universe: point_in_time, label: "Decision steps, 100k decisions (5 seeds)", timesteps: 100000,
+     policy: pit_full_steps, seeds: [42, 43, 44, 45, 46], runs: [pit_decision_steps_full_bistka_20261222]}
+  - {id: pit_full_steps_ensemble_band_5seeds, universe: point_in_time, label: "Decision steps, 100k decisions, ensemble + band", timesteps: 100000,
+     policy: pit_full_steps_ensemble_band, runs: [pit_full_steps_ensemble_20261222]}
+  - {id: pit_full_steps_lownoise_5seeds, universe: point_in_time, label: "Decision steps, less noise, 100k decisions (5 seeds)", timesteps: 100000,
+     policy: pit_full_steps_lownoise, seeds: [42, 43, 44, 45, 46], runs: [pit_decision_steps_full_bistka_20261222]}
+  - {id: pit_full_steps_lownoise_ensemble_band_5seeds, universe: point_in_time, label: "Decision steps, less noise, 100k decisions, ensemble + band", timesteps: 100000,
+     policy: pit_full_steps_lownoise_ensemble_band, runs: [pit_full_steps_lownoise_ensemble_20261222]}
+  - {id: pit_full_steps_monthly_20k_5seeds, universe: point_in_time, label: "Decision steps, monthly, 20k decisions (5 seeds)", timesteps: 20000,
+     policy: pit_full_steps_monthly_20k, seeds: [42, 43, 44, 45, 46], runs: [pit_decision_steps_full_bistka_20261222]}
+  - {id: pit_full_steps_monthly_20k_ensemble_band_5seeds, universe: point_in_time, label: "Decision steps, monthly, 20k decisions, ensemble + band", timesteps: 20000,
+     policy: pit_full_steps_monthly_20k_ensemble_band, runs: [pit_full_steps_monthly_20k_ensemble_20261222]}
