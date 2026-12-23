@@ -1,7 +1,7 @@
 # Plan: Learning From Decisions Only, With Less Exploration Noise (RQ1)
 
 Date: 2026-12-22
-Status: **prepared, not submitted.** The BistKA job needs the operator's explicit go-ahead. Nothing here has been trained, and the reading rule below was fixed before any result.
+Status: **submitted on 2026-12-23** on the operator's explicit go-ahead (BistKA jobs `5101`, `5102` and `5103`). The arms and the reading rule below were fixed in commit `17eb06e`, before the job was submitted, and have not changed.
 Files: `config/pit_decision_steps_full.yaml`, `slurm/pools/bistka_20261222.tasks`, `slurm/pools/ensembles_20261222.txt`, `slurm/pit_decision_steps_analysis.sbatch`, `config/decision_steps_candidates_20261222.yaml`.
 
 ## Why
