@@ -313,6 +313,7 @@ These read the validation years 2016–2022 only; they leave the locked design a
 - **Sector** ([report](sector_inputs_20261127.md#commands)): the locked design plus four sector inputs, local.
 - **Coverage of each source** ([table](source_coverage_20261127.md#command)): no training.
 - **Reward against equal weight and a fully invested agent** ([report](relative_reward_20261218.md#commands)): three arms of the locked design, BistKA jobs 5004 and 5098–5100, `slurm/pools/bistka_20261218.tasks`.
+- **Learning from decisions only, with less exploration noise** ([report](decision_steps_20261223.md#commands)): four fully invested arms, BistKA jobs 5101–5103, `slurm/pools/bistka_20261222.tasks`.
 
 The sector arm and the coverage table, from the repository root (three workers, about 9 hours for the 35 models):
 

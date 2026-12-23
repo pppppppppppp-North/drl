@@ -1,0 +1,148 @@
+# Learning from decisions only, with less exploration noise: arms of the fully invested point-in-time design
+# (milestones M5 and M6, RQ1), 2026-12-22. The starting point is pit_cashcap_full of
+# config/pit_relative_reward_cashcap.yaml (BistKA job 5004): the locked design with a 0% cash cap. Two features of
+# its training were found on 2026-12-22, after that job's results:
+# - The environment steps daily but uses the action only on every fifth session, so four of five samples PPO
+#   learns from are actions that did nothing (src/envs/decision_period_env.py).
+# - Sampled logits have a standard deviation of 1, and it is still about 0.95 after 100k steps. That noise alone
+#   turns over about 100% of a 43-stock portfolio a week (about 20 basis points of cost a week in training).
+# Four arms, fixed before any run and not tuned:
+# - pit_full_steps_20k: one training step per decision, 20,000 decisions. The locked budget of 100,000 daily steps
+#   holds 20,000 weekly decisions, so the agent makes as many decisions as before, with a fifth of the updates.
+# - pit_full_steps: the same with 100,000 decisions: as many PPO updates as before and five times the decisions.
+# - pit_full_steps_lownoise: pit_full_steps with a starting standard deviation of 0.37 (log_std_init -1).
+# - pit_full_steps_monthly_20k: decisions every 21 sessions, the equal-weight benchmark's own schedule, 20,000
+#   decisions.
+# total_timesteps counts decisions here; the task list passes the same numbers. training.gamma stays the discount
+# per session. Nothing else changes (tests/test_pit_decision_steps_config.py). Validation years 2016-2022 only; the
+# test years and the sealed holdout are never read. Both were used once already, so these arms are checks after the
+# holdout and cannot change the locked design or its results.
+project:
+  name: pit_decision_steps_full
+  seed: 42
+data:
+  membership: data/reference/set50_set100_membership_2012_2024.csv
+  price_map: data/raw/extended/set100_2012_2024_additions/member_price_map_2012_2024.csv
+  prices:
+  - data/raw/extended/prices_set100_union_2012_2024.csv.gz
+  - data/raw/extended/set100_2012_2024_additions/prices_set100_2012_2024_additions.csv.gz
+  index: data/raw/extended/index_set50_etf_2012_2024.csv
+  index_name: set50_etf
+  universe: set50
+splits:
+  validation_end: '2022-12-30'
+universe:
+  num_slots: 50
+  min_history_sessions: 60
+features:
+  lookback: 30
+  stock_columns:
+  - return_1d
+  - return_5d
+  - return_20d
+  - volatility_20d
+  - ma_ratio_10
+  - ma_ratio_30
+  - rsi_14
+  - macd
+  - bollinger_z
+  - atr_14
+  - volume_ratio_20
+  market_columns:
+  - set50_etf_return_1d
+  - set50_etf_return_5d
+  - set50_etf_return_20d
+  - set50_etf_volatility_20d
+  - set50_etf_ma_ratio_20
+base:
+  environment:
+    initial_cash: 1000000.0
+    transaction_cost: 0.0015
+    slippage: 0.0005
+    rebalance_every: 5
+    train_random_start: true
+    train_episode_length: 504
+    reward:
+      type: plan_main
+      sharpe_weight: 0.1
+      sharpe_eta: 0.01
+      drawdown_penalty: 0.5
+      drawdown_mode: increment
+      turnover_penalty: 0.0
+      scale: 100.0
+  training:
+    algo: ppo
+    total_timesteps: 100000
+    gamma: 0.99
+    normalize_observations: true
+    verbose: 0
+    policy:
+      features_extractor: asset_lstm
+      market_feature_columns:
+      - set50_etf_return_1d
+      - set50_etf_return_5d
+      - set50_etf_return_20d
+      - set50_etf_volatility_20d
+      - set50_etf_ma_ratio_20
+      hidden_size: 32
+      fusion_size: 16
+      net_arch:
+      - 64
+      - 64
+seeds:
+- 42
+- 43
+- 44
+- 45
+- 46
+variants:
+- name: pit_full_steps_20k
+  description: Fully invested, one step per decision, 20k decisions
+  environment:
+    max_cash_weight: 0.0
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 20000
+    policy:
+      actor: shared_asset
+- name: pit_full_steps
+  description: Fully invested, one step per decision, 100k decisions
+  environment:
+    max_cash_weight: 0.0
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 100000
+    policy:
+      actor: shared_asset
+- name: pit_full_steps_lownoise
+  description: pit_full_steps with a starting logit deviation of 0.37
+  environment:
+    max_cash_weight: 0.0
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 100000
+    policy:
+      actor: shared_asset
+      log_std_init: -1.0
+- name: pit_full_steps_monthly_20k
+  description: Fully invested, one step per monthly decision, 20k decisions
+  environment:
+    max_cash_weight: 0.0
+    rebalance_every: 21
+  universe:
+    slot_order: sticky
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 20000
+    policy:
+      actor: shared_asset

@@ -1,0 +1,6 @@
+# Seed ensembles with the 0.5-point band for the 2026-12-22 arms (config/pit_decision_steps_full.yaml).
+# Format: <config> <source run> <variant> <output dir>
+config/pit_decision_steps_full.yaml results/pit_decision_steps_full_bistka_20261222 pit_full_steps_20k results/pit_full_steps_20k_ensemble_20261222
+config/pit_decision_steps_full.yaml results/pit_decision_steps_full_bistka_20261222 pit_full_steps results/pit_full_steps_ensemble_20261222
+config/pit_decision_steps_full.yaml results/pit_decision_steps_full_bistka_20261222 pit_full_steps_lownoise results/pit_full_steps_lownoise_ensemble_20261222
+config/pit_decision_steps_full.yaml results/pit_decision_steps_full_bistka_20261222 pit_full_steps_monthly_20k results/pit_full_steps_monthly_20k_ensemble_20261222

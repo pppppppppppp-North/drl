@@ -273,7 +273,8 @@ def policy_from_config(
     ``actor: dense`` (the default) is SB3's ``MlpPolicy`` with ``build_policy_kwargs``, unchanged.
     ``actor: shared_asset`` is ``SharedAssetPolicy``; it needs the ``asset_lstm`` extractor and, unless
     ``standardize_features: false``, ``feature_stats`` from ``feature_statistics``. It cannot be
-    combined with ``VecNormalize``, whose statistics differ by slot.
+    combined with ``VecNormalize``, whose statistics differ by slot. ``log_std_init`` (shared_asset only) is the
+    starting log standard deviation of the sampled logits; without it SB3's default applies (0, a deviation of 1).
     """
 
     config = dict(policy_config or {})
@@ -281,9 +282,12 @@ def policy_from_config(
     if actor == "dense":
         if "standardize_features" in config:
             raise ValueError("standardize_features applies only to actor: shared_asset")
+        if "log_std_init" in config:
+            raise ValueError("log_std_init applies only to actor: shared_asset")
         return "MlpPolicy", build_policy_kwargs(config or None, lookback=lookback, num_assets=num_assets,
                                                 feature_columns=feature_columns)
     standardize = bool(config.pop("standardize_features", True))
+    log_std_init = config.pop("log_std_init", None)
     if actor != "shared_asset":
         raise ValueError(f"unknown training.policy.actor {actor!r}; choose dense or shared_asset")
     if normalize_observations:
@@ -305,4 +309,6 @@ def policy_from_config(
         extractor["feature_std"] = [1.0 if c == VALID_COLUMN else float(feature_stats[c][1]) for c in columns]
     kwargs["features_extractor_class"] = SlotSetExtractor
     kwargs["features_extractor_kwargs"] = extractor
+    if log_std_init is not None:
+        kwargs["log_std_init"] = float(log_std_init)
     return SharedAssetPolicy, kwargs
