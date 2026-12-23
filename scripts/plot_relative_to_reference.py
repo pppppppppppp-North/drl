@@ -70,7 +70,7 @@ def plot(table: pd.DataFrame, series: dict[str, str], controls: dict[str, str], 
     for name, end, height in zip(labels, ends, spread(ends, (high - low) * 0.055)):
         ax.annotate(f"{labels[name]}  {end:+.1f}%", xy=(table.index[-1], end), xytext=(1.015, height),
                     textcoords=("axes fraction", "data"), va="center", fontsize=8.5, color=INK,
-                    arrowprops=dict(arrowstyle="-", color=styles[name]["color"], lw=1.2, shrinkA=1, shrinkB=0))
+                    arrowprops=dict(arrowstyle="-", relpos=(0, 0.5), color=styles[name]["color"], lw=1.2, shrinkA=1, shrinkB=0))
     ax.set_title(title, loc="left", fontsize=11, color=INK)
     ax.set_ylabel(ylabel, fontsize=9, color=MUTED)
     ax.grid(axis="y", color=GRID, lw=0.7)

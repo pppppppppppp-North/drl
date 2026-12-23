@@ -3,9 +3,9 @@
 Last full remote evidence: 2026-07-26
 
 Latest connection probe: 2026-07-31
-Latest connection and code copy: 2026-12-23 (job 5101)
+Latest connection and code copy: 2026-12-23 (job 5101); results copied back the same day
 
-Latest job check: 2026-12-23 (job 5101 running; 5102 and 5103 waiting on it)
+Latest job check: 2026-12-23 (jobs 5101, 5102 and 5103 completed; none queued)
 
 ## 2026-11-22 Connection And Code Copy
 
@@ -81,7 +81,11 @@ Latest job check: 2026-12-23 (job 5101 running; 5102 and 5103 waiting on it)
 - **Job `5101`, learning from decisions only, with less exploration noise (operator-requested: "Submit the job"; submitted 07:07 on 2026-12-23):** `sbatch --mem=48G --time=1-00:00:00 --job-name=drl_pool_steps --export=ALL,PROJECT_DIR=$PWD,POOL=slurm/pools/bistka_20261222.tasks slurm/walk_forward_pool.sbatch` in `/lustrefs/project/25sfcs03/drl_thai_stock_20261122`, on `bistka-compute-01` with 32 CPUs. 140 tasks, validation years 2016–2022 only. Plan: [decision steps](../docs/decision_steps_plan_20261222.md).
   - **Code copy:** nine files; their SHA-256 matched commit `0206b89`. The three replaced files are in `logs/replaced_20261223/` and are the versions committed in `f7908f6`, `43f5bc4` and `f2fd4d8`.
   - **Start:** it began within a minute. The smoke stage passed for all four arms by 07:09:47, and 32 tasks were training at 07:09:59 with an empty error log. The saved smoke models carry the intended settings: discount 0.951 per weekly decision and 0.810 per monthly one, and a starting log deviation of −1 only in the low-noise arm.
-  - **Follow-up jobs:** `5102` (ensembles, after `5101`) and `5103` (analysis, after `5102`) are queued with `afterok`, so they run only if the job before them succeeds.
+  - **Follow-up jobs:** `5102` (ensembles, after `5101`) and `5103` (analysis, after `5102`) were queued with `afterok`, so they would run only if the job before them succeeded.
+  - **Finished** at 15:07 the same day (`COMPLETED`, 8 h 0 min; peak memory 32.5 GiB of 48 GB): all 140 tasks, none `FAILED`, empty error log. `5102` took 1 min 9 s and `5103` 4 min 56 s; both completed. A 100,000-step model took about 3 hours and a 20,000-step one about 0.6.
+  - **Cost:** about 289 SHr for the three jobs. Balance at 21:16 on 2026-12-23: 349,885 of 600,000 billing minutes used, about 4,169 SHr left; no job queued.
+  - **Connection:** the control-master session dropped at about 07:41, when the Mac slept; the user signed in again at 21:15. The jobs were not affected.
+  - **Copied to the Mac** with `rsync` (1,543 files, 275 MB); the SHA-256 of every file matched BistKA's (`~/drl_runs/logs_steps_20261223/bistka_5101_results.sha256`). Results: [report](../docs/decision_steps_20261223.md).
 
 ## 2026-07-31 Connection And Sync Boundary
 
