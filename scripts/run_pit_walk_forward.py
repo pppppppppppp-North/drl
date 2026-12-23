@@ -14,7 +14,8 @@ inputs (see ``add_policy_rate``); a variant uses them by listing them in its mar
 ``data.macro`` set, the daily macro proxies (USD/THB, oil, gold, the US 10-year yield) are added the
 same way (see ``add_macro_proxies``). With ``data.sector: true``, four sector-relative stock inputs from
 the archive's dated SET sectors are added (``src.features.pit_sector_context``); a variant uses them by
-listing them in its stock columns.
+listing them in its stock columns. ``data.planted_signal`` adds test signals of known strength, made from future
+returns (``src.features.planted_signal``): only for checking whether the agent can learn, never for a design.
 
 With ``training.decision_steps: true`` a training step covers one decision period instead of one session
 (``src.envs.decision_period_env``), so ``total_timesteps`` counts decisions and ``training.gamma`` stays the
@@ -82,6 +83,14 @@ def load_inputs(spec: dict, root: Path) -> tuple[pd.DataFrame, pd.DataFrame, dic
         macro = pd.read_csv(root / data["macro"], parse_dates=["date"])
         panel = add_macro_proxies(panel, macro, data.get("macro_names", {}), spec["splits"]["validation_end"])
         receipt = {**receipt, "macro": str(data["macro"])}
+    if data.get("planted_signal"):
+        # Contains future returns by construction; everything after validation_end is dropped first.
+        from src.features.planted_signal import add_planted_signals
+
+        planted = data["planted_signal"]
+        panel = add_planted_signals(panel, planted["strengths"], end=spec["splits"]["validation_end"],
+                                    horizon=int(planted["horizon"]), seed=int(planted["seed"]))
+        receipt = {**receipt, "planted_signal": dict(planted)}
     return mask.reset_index(drop=True), panel, receipt
 
 
