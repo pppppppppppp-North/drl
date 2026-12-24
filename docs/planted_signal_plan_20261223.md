@@ -1,7 +1,7 @@
 # Plan: Can the Agent Find a Signal When There Is One? (RQ1)
 
 Date: 2026-12-23
-Status: **submitted on 2026-12-23** on the operator's request (BistKA jobs `5106`, `5107` and `5108`). The arms and the reading rule below were fixed in commit `36977e1`, before the job was submitted.
+Status: **done; see the [report](planted_signal_20261224.md).** Submitted on 2026-12-23 on the operator's request (BistKA jobs `5106`, `5107` and `5108`). The arms and the reading rule below were fixed in commit `36977e1`, before the job was submitted.
 Files: `config/pit_planted_signal.yaml`, `src/features/planted_signal.py`, `scripts/planted_signal_checks.py`, `slurm/pools/bistka_20261223.tasks`, `slurm/pools/ensembles_20261223.txt`, `slurm/pit_planted_signal_analysis.sbatch`.
 
 ## Why

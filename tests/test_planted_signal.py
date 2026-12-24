@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from scripts.plot_planted_signal import ARMS, shares
 from scripts.planted_signal_checks import rule_name, signal_rule, signal_use, verdicts
 from scripts.run_pit_walk_forward import rollout
 from src.envs.point_in_time_env import PointInTimeSlotEnv
@@ -96,3 +97,14 @@ def test_the_verdict_needs_every_year_more_than_the_noise_arm_and_a_tenth_of_the
     assert out["uses_signal"].to_dict() == {"clear": True, "noise": False, "one_bad_year": False, "below_noise": False, "trivial": False}
     assert out["noise_ceiling"].iloc[0] == pytest.approx(0.08)
     assert out.loc["clear", "share_of_yardstick"] == pytest.approx(0.2)
+
+
+def test_the_figure_shows_the_share_the_verdict_uses(tmp_path) -> None:
+    use = pd.DataFrame([{"kind": "single", "variant": v, "fold": y, "seed": s, "signal_tilt": 0.01 * i + 0.001 * s + (y - 2016) * 0.002}
+                        for i, v in enumerate(ARMS) for y in (2016, 2017) for s in (1, 2)])
+    use.to_csv(tmp_path / "planted_signal_use.csv", index=False)
+    result = verdicts(use, "planted_000", dict.fromkeys(ARMS, 0.9))
+    result.to_csv(tmp_path / "planted_signal_verdicts.csv")
+    table = shares(tmp_path)
+    assert list(table.index) == list(ARMS)
+    assert np.allclose(table.mean(axis=1), 100 * result["share_of_yardstick"].loc[list(ARMS)])

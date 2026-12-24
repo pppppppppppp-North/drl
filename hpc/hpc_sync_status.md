@@ -3,9 +3,9 @@
 Last full remote evidence: 2026-07-26
 
 Latest connection probe: 2026-07-31
-Latest connection and code copy: 2026-12-23 (job 5106)
+Latest connection: 2026-12-24 (results of job 5106 copied back); latest code copy: 2026-12-23 (job 5106)
 
-Latest job check: 2026-12-23 (job 5106 running; 5107 and 5108 waiting on it)
+Latest job check: 2026-12-24 (jobs 5106, 5107 and 5108 completed; none queued)
 
 ## 2026-11-22 Connection And Code Copy
 
@@ -89,7 +89,10 @@ Latest job check: 2026-12-23 (job 5106 running; 5107 and 5108 waiting on it)
 - **Job `5106`, planted-signal test (operator-requested: "do another experiment"; submitted 22:39 on 2026-12-23):** `sbatch --mem=48G --time=1-00:00:00 --job-name=drl_pool_plant --export=ALL,PROJECT_DIR=$PWD,POOL=slurm/pools/bistka_20261223.tasks slurm/walk_forward_pool.sbatch` in `/lustrefs/project/25sfcs03/drl_thai_stock_20261122`, on `bistka-compute-01` with 32 CPUs. 147 tasks, validation years 2016–2022 only. Plan: [planted signal](../docs/planted_signal_plan_20261223.md).
   - **Code copy:** seven files; their SHA-256 matched commit `36977e1`. The one replaced file, `scripts/run_pit_walk_forward.py`, is in `logs/replaced_20261223b/` and is the version committed in `0206b89`.
   - **Start:** it began within a minute. The smoke stage passed for all seven arms by 22:42 and 32 tasks were training, with an empty error log. Each smoke model reads its own planted input, and the equal-weight curve for 2016 is identical to job `5101`'s, so the extra input leaves the tradable stocks unchanged.
-  - **Follow-up jobs:** `5107` (ensembles, after `5106`) and `5108` (analysis, after `5107`) are queued with `afterok`.
+  - **Follow-up jobs:** `5107` (ensembles, after `5106`) and `5108` (analysis, after `5107`), queued with `afterok`.
+  - **End:** `5106` `COMPLETED` at 08:07 on 2026-12-24 (9 h 28 min, exit 0, 147 of 147 tasks, no `FAILED`, peak memory 32.0 GiB); `5107` in 55 s (7 evaluations, 0 failed) and `5108` in 11 min 1 s. All three error logs are empty.
+  - **Cost:** about 343 SHr for the three jobs. Balance on 2026-12-24: 370,447 of 600,000 billing minutes used, about 3,826 SHr left; no job queued.
+  - **Copied to the Mac** with `rsync` (1,775 files, 160 MB); the SHA-256 of every file matched BistKA's (`~/drl_runs/logs_planted_20261224/bistka_5106_results.sha256`). Results: [report](../docs/planted_signal_20261224.md).
 
 ## 2026-07-31 Connection And Sync Boundary
 
