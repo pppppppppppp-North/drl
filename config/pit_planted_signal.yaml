@@ -1,0 +1,280 @@
+# Can the agent find a signal when there is one? (milestones M5 and M6, RQ1), 2026-12-23. A test of the method, not a
+# design: one extra stock input, planted_signal_XXX, predicts the next 21 sessions' returns with a rank correlation of
+# about 0.XX, because it is built from those returns (src/features/planted_signal.py). No result of these arms is an
+# achievable performance, and none is a candidate for selection. The real LSTM forecaster reaches about 0.04.
+# Everything else is pit_cashcap_full / pit_full_steps of the earlier configs (tests/test_pit_planted_signal_config.py).
+# Seven arms, fixed before any run:
+# - planted_000, _005, _010, _020: decisions every 21 sessions, one training step per decision, 80,000 decisions. The
+#   signal of planted_000 is pure noise (the negative control).
+# - planted_040_20k: an obvious signal with a quarter of the training.
+# - planted_020_daily: weekly decisions and daily training steps, 100,000 sessions: the training of every design before
+#   2026-12-22.
+# - planted_020_weekly_20k: the same 20,000 weekly decisions without the idle samples.
+# Seeds 42-44, validation years 2016-2022 only; the test years and the sealed holdout are never read.
+project:
+  name: pit_planted_signal
+  seed: 42
+data:
+  membership: data/reference/set50_set100_membership_2012_2024.csv
+  price_map: data/raw/extended/set100_2012_2024_additions/member_price_map_2012_2024.csv
+  prices:
+  - data/raw/extended/prices_set100_union_2012_2024.csv.gz
+  - data/raw/extended/set100_2012_2024_additions/prices_set100_2012_2024_additions.csv.gz
+  index: data/raw/extended/index_set50_etf_2012_2024.csv
+  index_name: set50_etf
+  universe: set50
+  planted_signal:
+    strengths: [0.0, 0.05, 0.1, 0.2, 0.4]
+    horizon: 21
+    seed: 20261223
+splits:
+  validation_end: '2022-12-30'
+universe:
+  num_slots: 50
+  min_history_sessions: 60
+features:
+  lookback: 30
+  stock_columns:
+  - return_1d
+  - return_5d
+  - return_20d
+  - volatility_20d
+  - ma_ratio_10
+  - ma_ratio_30
+  - rsi_14
+  - macd
+  - bollinger_z
+  - atr_14
+  - volume_ratio_20
+  market_columns:
+  - set50_etf_return_1d
+  - set50_etf_return_5d
+  - set50_etf_return_20d
+  - set50_etf_volatility_20d
+  - set50_etf_ma_ratio_20
+base:
+  environment:
+    initial_cash: 1000000.0
+    transaction_cost: 0.0015
+    slippage: 0.0005
+    rebalance_every: 5
+    train_random_start: true
+    train_episode_length: 504
+    reward:
+      type: plan_main
+      sharpe_weight: 0.1
+      sharpe_eta: 0.01
+      drawdown_penalty: 0.5
+      drawdown_mode: increment
+      turnover_penalty: 0.0
+      scale: 100.0
+  training:
+    algo: ppo
+    total_timesteps: 100000
+    gamma: 0.99
+    normalize_observations: true
+    verbose: 0
+    policy:
+      features_extractor: asset_lstm
+      market_feature_columns:
+      - set50_etf_return_1d
+      - set50_etf_return_5d
+      - set50_etf_return_20d
+      - set50_etf_volatility_20d
+      - set50_etf_ma_ratio_20
+      hidden_size: 32
+      fusion_size: 16
+      net_arch:
+      - 64
+      - 64
+seeds:
+- 42
+- 43
+- 44
+variants:
+- name: planted_000
+  description: Noise signal, monthly decisions, 80k decisions
+  environment:
+    max_cash_weight: 0.0
+    rebalance_every: 21
+  universe:
+    slot_order: sticky
+  features:
+    stock_columns:
+    - return_1d
+    - return_5d
+    - return_20d
+    - volatility_20d
+    - ma_ratio_10
+    - ma_ratio_30
+    - rsi_14
+    - macd
+    - bollinger_z
+    - atr_14
+    - volume_ratio_20
+    - planted_signal_000
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 80000
+    policy:
+      actor: shared_asset
+- name: planted_005
+  description: Signal of 0.05, monthly decisions, 80k decisions
+  environment:
+    max_cash_weight: 0.0
+    rebalance_every: 21
+  universe:
+    slot_order: sticky
+  features:
+    stock_columns:
+    - return_1d
+    - return_5d
+    - return_20d
+    - volatility_20d
+    - ma_ratio_10
+    - ma_ratio_30
+    - rsi_14
+    - macd
+    - bollinger_z
+    - atr_14
+    - volume_ratio_20
+    - planted_signal_005
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 80000
+    policy:
+      actor: shared_asset
+- name: planted_010
+  description: Signal of 0.10, monthly decisions, 80k decisions
+  environment:
+    max_cash_weight: 0.0
+    rebalance_every: 21
+  universe:
+    slot_order: sticky
+  features:
+    stock_columns:
+    - return_1d
+    - return_5d
+    - return_20d
+    - volatility_20d
+    - ma_ratio_10
+    - ma_ratio_30
+    - rsi_14
+    - macd
+    - bollinger_z
+    - atr_14
+    - volume_ratio_20
+    - planted_signal_010
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 80000
+    policy:
+      actor: shared_asset
+- name: planted_020
+  description: Signal of 0.20, monthly decisions, 80k decisions
+  environment:
+    max_cash_weight: 0.0
+    rebalance_every: 21
+  universe:
+    slot_order: sticky
+  features:
+    stock_columns:
+    - return_1d
+    - return_5d
+    - return_20d
+    - volatility_20d
+    - ma_ratio_10
+    - ma_ratio_30
+    - rsi_14
+    - macd
+    - bollinger_z
+    - atr_14
+    - volume_ratio_20
+    - planted_signal_020
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 80000
+    policy:
+      actor: shared_asset
+- name: planted_040_20k
+  description: Signal of 0.40, monthly decisions, 20k decisions
+  environment:
+    max_cash_weight: 0.0
+    rebalance_every: 21
+  universe:
+    slot_order: sticky
+  features:
+    stock_columns:
+    - return_1d
+    - return_5d
+    - return_20d
+    - volatility_20d
+    - ma_ratio_10
+    - ma_ratio_30
+    - rsi_14
+    - macd
+    - bollinger_z
+    - atr_14
+    - volume_ratio_20
+    - planted_signal_040
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 20000
+    policy:
+      actor: shared_asset
+- name: planted_020_daily
+  description: Signal of 0.20, weekly decisions, 100k daily steps
+  environment:
+    max_cash_weight: 0.0
+  universe:
+    slot_order: sticky
+  features:
+    stock_columns:
+    - return_1d
+    - return_5d
+    - return_20d
+    - volatility_20d
+    - ma_ratio_10
+    - ma_ratio_30
+    - rsi_14
+    - macd
+    - bollinger_z
+    - atr_14
+    - volume_ratio_20
+    - planted_signal_020
+  training:
+    normalize_observations: false
+    total_timesteps: 100000
+    policy:
+      actor: shared_asset
+- name: planted_020_weekly_20k
+  description: Signal of 0.20, weekly decisions, 20k decisions
+  environment:
+    max_cash_weight: 0.0
+  universe:
+    slot_order: sticky
+  features:
+    stock_columns:
+    - return_1d
+    - return_5d
+    - return_20d
+    - volatility_20d
+    - ma_ratio_10
+    - ma_ratio_30
+    - rsi_14
+    - macd
+    - bollinger_z
+    - atr_14
+    - volume_ratio_20
+    - planted_signal_020
+  training:
+    normalize_observations: false
+    decision_steps: true
+    total_timesteps: 20000
+    policy:
+      actor: shared_asset

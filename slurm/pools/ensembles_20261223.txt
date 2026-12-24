@@ -1,0 +1,9 @@
+# Seed ensembles with the 0.5-point band for the planted-signal arms (config/pit_planted_signal.yaml).
+# Format: <config> <source run> <variant> <output dir>
+config/pit_planted_signal.yaml results/pit_planted_signal_bistka_20261223 planted_000 results/pit_planted_000_ensemble_20261223
+config/pit_planted_signal.yaml results/pit_planted_signal_bistka_20261223 planted_005 results/pit_planted_005_ensemble_20261223
+config/pit_planted_signal.yaml results/pit_planted_signal_bistka_20261223 planted_010 results/pit_planted_010_ensemble_20261223
+config/pit_planted_signal.yaml results/pit_planted_signal_bistka_20261223 planted_020 results/pit_planted_020_ensemble_20261223
+config/pit_planted_signal.yaml results/pit_planted_signal_bistka_20261223 planted_040_20k results/pit_planted_040_20k_ensemble_20261223
+config/pit_planted_signal.yaml results/pit_planted_signal_bistka_20261223 planted_020_daily results/pit_planted_020_daily_ensemble_20261223
+config/pit_planted_signal.yaml results/pit_planted_signal_bistka_20261223 planted_020_weekly_20k results/pit_planted_020_weekly_20k_ensemble_20261223
